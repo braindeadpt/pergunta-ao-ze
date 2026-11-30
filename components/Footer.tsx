@@ -12,6 +12,7 @@ const LINKS_RODAPE_PT = [
   { href: "/fontes", rotulo: "Fontes" },
   { href: "/p", rotulo: "Todas as perguntas" },
   { href: "/chat", rotulo: "Perguntar ao Zé" },
+  { href: "/sobre", rotulo: "Sobre" },
   { href: "/privacidade", rotulo: "Privacidade" },
   { href: "/termos", rotulo: "Termos de utilização" },
 ] as const;
@@ -23,6 +24,7 @@ const LINKS_RODAPE_EN = [
   { href: "/fontes", rotulo: "Official sources" },
   { href: "/en/p", rotulo: "All questions" },
   { href: "/chat", rotulo: "Ask Zé" },
+  { href: "/sobre", rotulo: "About" },
   { href: "/privacidade", rotulo: "Privacy" },
   { href: "/termos", rotulo: "Terms" },
 ] as const;

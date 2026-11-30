@@ -94,6 +94,10 @@ export default async function PaginaPerguntaEn({
         "@type": "Answer",
         text: en.passos.join(" "),
       },
+      ...(pergunta.resposta.verificadoEm && {
+        dateModified: pergunta.resposta.verificadoEm,
+      }),
+      author: { "@type": "Organization", name: "Pergunta ao Zé", url: SITE_URL },
     },
   };
   const BASE = SITE_URL;
