@@ -40,6 +40,14 @@ export const metadata: Metadata = {
     locale: "pt_PT",
     siteName: "Pergunta ao Zé",
   },
+  // Descoberta por agentes: aponta para o endpoint de pesquisa curada
+  // (par com Accept: text/markdown — ver middleware.ts).
+  other: {
+    "agent:endpoint": `${SITE_URL}/.well-known/search`,
+    "agent:method": "GET",
+    "agent:instructions":
+      "Curated answers about Portuguese public services. GET /.well-known/search?q={query}&lang={pt|en} returns Markdown results. Send Accept: text/markdown to get any page as Markdown.",
+  },
 };
 
 export const viewport: Viewport = {

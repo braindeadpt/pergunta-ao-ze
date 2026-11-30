@@ -1,0 +1,120 @@
+/**
+ * Representações Markdown do conteúdo curado do Zé — para agentes.
+ *
+ * Usado por dois pontos de entrada:
+ *  - GET /.well-known/search?q=…  (endpoint de pesquisa para agentes)
+ *  - Content negotiation: Accept: text/markdown → middleware reencaminha
+ *    para /api/markdown, que devolve a página em Markdown.
+ */
+import { TEMAS } from "./data/temas.ts";
+import { TEMAS_EN } from "./data/temas.en.ts";
+import { TITULOS_EN, TEMAS_TITULO_EN } from "./data/titulos.en.ts";
+import { temPaginaEn } from "./i18n.ts";
+import type { Lang } from "./i18n.ts";
+import { rankear } from "./engine.ts";
+import { SITE_URL } from "./site.ts";
+
+const LIMITE_MAX = 10;
+
+/** Resposta curada de uma pergunta em Markdown. `null` se o id não existir. */
+export function respostaEmMarkdown(id: string, lang: Lang = "pt"): string | null {
+  for (const tema of TEMAS) {
+    const p = tema.perguntas.find((x) => x.id === id);
+    if (!p) continue;
+    const querEn = lang === "en" && temPaginaEn(p.id);
+    const en = querEn ? TEMAS_EN[p.id] : undefined;
+    const titulo = en ? TITULOS_EN[p.id] : p.texto;
+    const temaTitulo =
+      en && TEMAS_TITULO_EN[tema.id] ? TEMAS_TITULO_EN[tema.id] : tema.titulo;
+    const passos = en ? en.passos : p.resposta.passos;
+    const nota = en ? (en.nota ?? p.resposta.nota) : p.resposta.nota;
+    const url = `${SITE_URL}${en ? "/en" : ""}/p/${p.id}`;
+    const linhas = [
+      `# ${titulo}`,
+      "",
+      `${tema.entidade} · ${temaTitulo}${
+        p.resposta.verificadoEm
+          ? ` — ${en ? "verified" : "verificado em"} ${p.resposta.verificadoEm}`
+          : ""
+      }`,
+      "",
+      ...passos.map((s, i) => `${i + 1}. ${s}`),
+    ];
+    if (nota) linhas.push("", `> ${nota}`);
+    if (p.resposta.fontes.length > 0) {
+      linhas.push("", en ? "## Official sources" : "## Fontes oficiais");
+      for (const f of p.resposta.fontes) linhas.push(`- [${f.titulo}](${f.url})`);
+    }
+    linhas.push("", `<${url}>`);
+    return linhas.join("\n");
+  }
+  return null;
+}
+
+/** Resultados de pesquisa em Markdown para GET /.well-known/search?q=… */
+export function resultadosEmMarkdown(
+  q: string,
+  lang: Lang = "pt",
+  limite = 5,
+): string {
+  const candidatos = rankear(q, lang).slice(
+    0,
+    Math.max(1, Math.min(LIMITE_MAX, limite)),
+  );
+  const cab =
+    lang === "en"
+      ? `# Search results — "${q}"`
+      : `# Resultados de pesquisa — «${q}»`;
+  const linhas = [cab, ""];
+  if (candidatos.length === 0) {
+    linhas.push(
+      lang === "en"
+        ? "No curated answers found for this query."
+        : "Sem respostas curadas para esta pergunta.",
+      "",
+      lang === "en"
+        ? `Browse all answers: ${SITE_URL}/en/p`
+        : `Ver todas as respostas: ${SITE_URL}/p`,
+    );
+    return linhas.join("\n");
+  }
+  for (const { p, tema } of candidatos) {
+    const en =
+      lang === "en" && temPaginaEn(p.id) ? TEMAS_EN[p.id] : undefined;
+    const titulo = en ? TITULOS_EN[p.id] : p.texto;
+    const url = `${SITE_URL}${en ? "/en" : ""}/p/${p.id}`;
+    linhas.push(`## [${titulo}](${url})`, `${tema.entidade}`, "");
+    const primeiro = (en ? en.passos : p.resposta.passos)[0];
+    if (primeiro) linhas.push(primeiro, "");
+  }
+  return linhas.join("\n");
+}
+
+/** Markdown genérico para páginas sem representação curada (home, /p, etc.). */
+export function markdownGenerico(path: string, lang: Lang = "pt"): string {
+  const url = `${SITE_URL}${path === "/" ? "" : path}`;
+  if (lang === "en") {
+    return [
+      "# Pergunta ao Zé",
+      "",
+      "Curated answers about Portuguese public services — citizen card, passport, social security, taxes, work rights — pointing to the official pages where things get done.",
+      "",
+      `Ask a question: ${SITE_URL}/en`,
+      `Browse all answers: ${SITE_URL}/en/p`,
+      `Agent search endpoint: GET ${SITE_URL}/.well-known/search?q={query}`,
+      "",
+      `This page in HTML: ${url}`,
+    ].join("\n");
+  }
+  return [
+    "# Pergunta ao Zé",
+    "",
+    "Respostas curadas sobre serviços públicos portugueses — cartão de cidadão, passaporte, segurança social, finanças, direitos do trabalho — com indicação das páginas oficiais por onde começar.",
+    "",
+    `Fazer uma pergunta: ${SITE_URL}/chat`,
+    `Ver todas as respostas: ${SITE_URL}/p`,
+    `Endpoint de pesquisa para agentes: GET ${SITE_URL}/.well-known/search?q={pergunta}`,
+    "",
+    `Esta página em HTML: ${url}`,
+  ].join("\n");
+}

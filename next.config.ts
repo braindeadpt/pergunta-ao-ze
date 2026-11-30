@@ -20,10 +20,25 @@ const HEADERS_SEGURANCA = [
   },
 ];
 
+const BASE = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://perguntaaoze.pt"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: HEADERS_SEGURANCA },
+      // Descoberta por agentes: sitemap + endpoint de pesquisa curada
+      // (/.well-known/search) anunciados em Link headers na home.
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: `<${BASE}/sitemap.xml>; rel="sitemap"; type="application/xml", <${BASE}/.well-known/search>; rel="search"; type="text/markdown"`,
+          },
+        ],
+      },
       {
         source: "/api/:path*",
         headers: [
