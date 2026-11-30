@@ -87,13 +87,13 @@ export default async function PaginaPergunta({
       acceptedAnswer: {
         "@type": "Answer",
         text: pergunta.resposta.passos.join(" "),
+        // A frescura e autoria descrevem a resposta — o objeto de conteúdo —
+        // não a pergunta (schema.org: propriedades do content owner).
+        ...(pergunta.resposta.verificadoEm && {
+          dateModified: pergunta.resposta.verificadoEm,
+        }),
+        author: { "@type": "Organization", name: "Pergunta ao Zé", url: SITE_URL },
       },
-      // data de verificação curada — sinal de frescura real para motores
-      // de resposta (e corrige o lastmod do sitemap, que agora a usa)
-      ...(pergunta.resposta.verificadoEm && {
-        dateModified: pergunta.resposta.verificadoEm,
-      }),
-      author: { "@type": "Organization", name: "Pergunta ao Zé", url: SITE_URL },
     },
   };
   const BASE = SITE_URL;
