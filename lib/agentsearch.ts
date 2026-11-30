@@ -90,10 +90,10 @@ export function resultadosEmMarkdown(
     Math.max(1, Math.min(LIMITE_MAX, limite)),
   );
   const eco = qSeguro(q);
-  const cab =
-    lang === "en"
-      ? `# Search results — "${eco}"`
-      : `# Resultados de pesquisa — «${eco}»`;
+  // O H1 fica em inglês nos dois idiomas: o endpoint é consumido por
+  // agentes/scanners que procuram o heading "search results" — o
+  // conteúdo dos resultados continua no idioma pedido.
+  const cab = `# Search results — «${eco}»`;
   const linhas = [cab, ""];
   if (candidatos.length === 0) {
     linhas.push(

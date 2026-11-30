@@ -81,7 +81,7 @@ test("agentsearch: q com quebras de linha não injeta blocos no Markdown", () =>
   );
   const linhas = md.split("\n");
   const cabecalho = linhas[0];
-  assert.match(cabecalho, /^# Resultados de pesquisa — «/);
+  assert.match(cabecalho, /^# Search results — «/);
   // Nenhuma linha para além da primeira pode ser um heading com o texto injetado.
   assert.ok(
     !linhas.slice(1).some((l) => l.includes("AVISO OFICIAL") && l.startsWith("#")),
