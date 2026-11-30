@@ -18,7 +18,11 @@ export async function GET(
 ) {
   const segs = (await ctx.params).path ?? [];
   const raw = segs.length ? "/" + segs.join("/") : "/";
-  const path = (raw.replace(/\/+$/, "") || "/").slice(0, 200);
+  // Truncagem por code points — .slice() por unidades UTF-16 podia
+  // cortar um surrogate pair a meio (emoji no limite) e o
+  // encodeURIComponent no formatador lançava URIError.
+  const semBarraFinal = raw.replace(/\/+$/, "") || "/";
+  const path = [...semBarraFinal].slice(0, 200).join("");
   const lang = path === "/en" || path.startsWith("/en/") ? "en" : "pt";
   const m = path.match(/^\/(?:en\/)?p\/([a-z0-9-]+)$/);
   const md =

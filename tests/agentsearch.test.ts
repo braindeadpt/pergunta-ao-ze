@@ -118,3 +118,8 @@ test("agentsearch: aceitaMarkdown exige o media type exato", () => {
   assert.equal(aceitaMarkdown("text/markdown-extra"), false);
   assert.equal(aceitaMarkdown("text/markdown ; q=0"), false);
 });
+
+test("agentsearch: path com emoji codifica sem lançar e fica inerte", () => {
+  const md = markdownGenerico("/" + "a".repeat(50) + "😀", "pt");
+  assert.match(md, /%F0%9F%98%80/, "emoji codificado em percent-encoding");
+});
