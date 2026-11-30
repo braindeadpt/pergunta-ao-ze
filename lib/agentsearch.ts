@@ -16,6 +16,24 @@ import { SITE_URL } from "./site.ts";
 
 const LIMITE_MAX = 10;
 
+/**
+ * Front-matter YAML com o bloco agent: (convenção Cloudflare) — qualquer
+ * página Markdown ensina ao agente que a lê como usar a pesquisa curada,
+ * em vez de rastejar o site página a página.
+ */
+const FRONT_MATTER_AGENT = [
+  "---",
+  "agent:",
+  `  endpoint: ${SITE_URL}/.well-known/search?q={query}`,
+  "  method: GET",
+  "  instructions: >-",
+  "    Curated answers about Portuguese public services. Search with GET",
+  "    /.well-known/search?q={query}&lang={pt|en} instead of crawling;",
+  "    canonical answers live at /p/<id> (Markdown via Accept: text/markdown).",
+  "---",
+  "",
+].join("\n");
+
 /** Resposta curada de uma pergunta em Markdown. `null` se o id não existir. */
 export function respostaEmMarkdown(id: string, lang: Lang = "pt"): string | null {
   for (const tema of TEMAS) {
@@ -46,7 +64,7 @@ export function respostaEmMarkdown(id: string, lang: Lang = "pt"): string | null
       for (const f of p.resposta.fontes) linhas.push(`- [${f.titulo}](${f.url})`);
     }
     linhas.push("", `<${url}>`);
-    return linhas.join("\n");
+    return FRONT_MATTER_AGENT + linhas.join("\n");
   }
   return null;
 }
@@ -105,7 +123,7 @@ export function resultadosEmMarkdown(
         ? `Browse all answers: ${SITE_URL}/en/p`
         : `Ver todas as respostas: ${SITE_URL}/p`,
     );
-    return linhas.join("\n");
+    return FRONT_MATTER_AGENT + linhas.join("\n");
   }
   for (const { p, tema } of candidatos) {
     const en =
@@ -116,7 +134,7 @@ export function resultadosEmMarkdown(
     const primeiro = (en ? en.passos : p.resposta.passos)[0];
     if (primeiro) linhas.push(primeiro, "");
   }
-  return linhas.join("\n");
+  return FRONT_MATTER_AGENT + linhas.join("\n");
 }
 
 /** Markdown genérico para páginas sem representação curada (home, /p, etc.). */
@@ -131,7 +149,7 @@ export function markdownGenerico(path: string, lang: Lang = "pt"): string {
       : path.split("/").map(encodeURIComponent).join("/");
   const url = `${SITE_URL}${urlSeguro}`;
   if (lang === "en") {
-    return [
+    return FRONT_MATTER_AGENT + [
       "# Pergunta ao Zé",
       "",
       "Curated answers about Portuguese public services — citizen card, passport, social security, taxes, work rights — pointing to the official pages where things get done.",
@@ -143,7 +161,7 @@ export function markdownGenerico(path: string, lang: Lang = "pt"): string {
       `This page in HTML: ${url}`,
     ].join("\n");
   }
-  return [
+  return FRONT_MATTER_AGENT + [
     "# Pergunta ao Zé",
     "",
     "Respostas curadas sobre serviços públicos portugueses — cartão de cidadão, passaporte, segurança social, finanças, direitos do trabalho — com indicação das páginas oficiais por onde começar.",

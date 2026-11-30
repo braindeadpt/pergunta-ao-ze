@@ -15,7 +15,7 @@ import { temPaginaEn } from "../lib/i18n.ts";
 test("agentsearch: resposta curada em Markdown tem título, passos, fontes e URL canónico", () => {
   const md = respostaEmMarkdown("cc-renovar", "pt");
   assert.ok(md, "cc-renovar devia ter representação Markdown");
-  assert.match(md, /^# /);
+  assert.match(md, /^# Como renovo/m);
   assert.match(md, /1\. /, "passos numerados");
   assert.match(md, /## Fontes oficiais/);
   assert.match(md, /<https:\/\/perguntaaoze\.pt\/p\/cc-renovar>/);
@@ -80,12 +80,19 @@ test("agentsearch: q com quebras de linha não injeta blocos no Markdown", () =>
     "pt",
   );
   const linhas = md.split("\n");
-  const cabecalho = linhas[0];
+  const cabecalho =
+    linhas.find((l) => l.startsWith("# Search results")) ?? "";
   assert.match(cabecalho, /^# Search results — «/);
-  // Nenhuma linha para além da primeira pode ser um heading com o texto injetado.
+  // O texto injetado fica confinado à linha do eco (whitespace colapsado) —
+  // nunca como heading próprio nem espalhado por outras linhas.
   assert.ok(
-    !linhas.slice(1).some((l) => l.includes("AVISO OFICIAL") && l.startsWith("#")),
-    "o texto injetado não pode surgir como heading",
+    !linhas.some((l) => l.startsWith("# AVISO")),
+    "sem heading injetado",
+  );
+  assert.equal(
+    linhas.filter((l) => l.includes("AVISO OFICIAL")).length,
+    1,
+    "o texto injetado existe apenas na linha única do eco",
   );
 });
 
@@ -93,7 +100,8 @@ test("agentsearch: q com markdown inline não produz sintaxe de link no eco", ()
   // O eco é sempre texto controlado por quem pesquisa — a proteção é
   // estrutural: linha única, sem `[texto](url)` nem `<autolink>` clicáveis.
   const md = resultadosEmMarkdown("irs [clique](https://evil.example) <b>", "pt");
-  const eco = md.split("\n")[0];
+  const eco =
+    md.split("\n").find((l) => l.startsWith("# Search results")) ?? "";
   assert.ok(!eco.includes("]("), "sem sintaxe de link markdown");
   assert.ok(!eco.includes("<") && !eco.includes(">"), "sem autolink/html");
   assert.ok(!eco.includes("["), "sem parenteses retos");
@@ -122,4 +130,15 @@ test("agentsearch: aceitaMarkdown exige o media type exato", () => {
 test("agentsearch: path com emoji codifica sem lançar e fica inerte", () => {
   const md = markdownGenerico("/" + "a".repeat(50) + "😀", "pt");
   assert.match(md, /%F0%9F%98%80/, "emoji codificado em percent-encoding");
+});
+
+test("agentsearch: todo o Markdown abre com front-matter agent:", () => {
+  for (const md of [
+    respostaEmMarkdown("cc-renovar")!,
+    resultadosEmMarkdown("irs", "pt"),
+    markdownGenerico("/", "pt"),
+  ]) {
+    assert.ok(md.startsWith("---\nagent:\n"), "front-matter YAML no topo");
+    assert.match(md, /endpoint: https:\/\/perguntaaoze\.pt\/\.well-known\/search/);
+  }
 });
