@@ -8,8 +8,8 @@ import { aceitaMarkdown } from "@/lib/agentsearch";
  * Páginas normais de browser não são afetadas.
  * Os filtros ficam em código — o matcher fica largo de propósito
  * (regex de exclusão com \. escapado perde o escape na compilação).
- * O path original viaja no header x-ze-md-path: query strings
- * adicionadas no rewrite nem sempre chegam ao route handler.
+ * O rewrite vai para /api/markdown<pathname>: o path viaja na URL,
+ * por isso cada variante é cache-correta por construção.
  */
 export const config = { matcher: "/:path*" };
 
@@ -26,9 +26,6 @@ export default function middleware(req: NextRequest) {
   }
   const accept = req.headers.get("accept") ?? "";
   if (!aceitaMarkdown(accept)) return NextResponse.next();
-  const headers = new Headers(req.headers);
-  headers.set("x-ze-md-path", pathname);
-  return NextResponse.rewrite(new URL("/api/markdown", req.nextUrl), {
-    request: { headers },
-  });
+  const alvo = pathname === "/" ? "/api/markdown" : `/api/markdown${pathname}`;
+  return NextResponse.rewrite(new URL(alvo, req.nextUrl));
 }

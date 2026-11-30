@@ -69,13 +69,14 @@ function qSeguro(q: string): string {
  * (RFC 9110 — qualidade zero = representação não aceitável).
  */
 export function aceitaMarkdown(accept: string): boolean {
-  const md = accept
-    .split(",")
-    .map((p) => p.trim())
-    .find((p) => p.toLowerCase().startsWith("text/markdown"));
-  if (!md) return false;
-  const m = md.match(/;\s*q=([0-9.]+)/i);
-  return !m || parseFloat(m[1]) > 0;
+  // Match exato do media type — text/markdown-extra não é text/markdown.
+  for (const parte of accept.split(",")) {
+    const m = parte.trim().match(/^text\/markdown\s*(?:;(.*))?$/i);
+    if (!m) continue;
+    const q = (m[1] ?? "").match(/(?:^|;)\s*q=([0-9.]+)/i);
+    return !q || parseFloat(q[1]) > 0;
+  }
+  return false;
 }
 
 /** Resultados de pesquisa em Markdown para GET /.well-known/search?q=… */

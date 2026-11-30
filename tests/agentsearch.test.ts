@@ -92,3 +92,14 @@ test("agentsearch: aceitaMarkdown respeita q=0 e ausência de q", () => {
   assert.equal(aceitaMarkdown("text/html,application/xhtml+xml"), false);
   assert.equal(aceitaMarkdown(""), false);
 });
+
+test("agentsearch: aceitaMarkdown exige o media type exato", () => {
+  // text/markdown-extra não é text/markdown — não pode esconder um
+  // text/markdown verdadeiro nem ser aceite por si.
+  assert.equal(
+    aceitaMarkdown("text/markdown-extra;q=0, text/markdown"),
+    true,
+  );
+  assert.equal(aceitaMarkdown("text/markdown-extra"), false);
+  assert.equal(aceitaMarkdown("text/markdown ; q=0"), false);
+});

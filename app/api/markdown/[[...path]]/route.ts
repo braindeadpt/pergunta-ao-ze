@@ -1,21 +1,23 @@
 /**
  * Content negotiation para agentes: o middleware reencaminha pedidos com
- * Accept: text/markdown para aqui com ?path=<pathname original>.
- * /p/<id> e /en/p/<id> devolvem a resposta curada em Markdown;
- * as restantes páginas devolvem uma descrição genérica do site.
+ * Accept: text/markdown para /api/markdown<pathname original> — o path
+ * viaja na própria URL, por isso cada variante é cache-correta por
+ * construção (sem seleção por header). Acesso direto também é válido:
+ * GET /api/markdown/p/cc-renovar devolve a resposta curada em Markdown.
+ * /p/<id> e /en/p/<id> devolvem a resposta curada; as restantes páginas
+ * devolvem uma descrição genérica do site.
  */
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { markdownGenerico, respostaEmMarkdown } from "@/lib/agentsearch";
 
 export const dynamic = "force-dynamic";
 
-export function GET(req: NextRequest) {
-  // O middleware envia o path original em x-ze-md-path (query no rewrite
-  // não chega sempre ao handler); o param ?path= fica como fallback.
-  const raw =
-    req.headers.get("x-ze-md-path") ??
-    req.nextUrl.searchParams.get("path") ??
-    "/";
+export async function GET(
+  _req: Request,
+  ctx: { params: Promise<{ path?: string[] }> },
+) {
+  const segs = (await ctx.params).path ?? [];
+  const raw = segs.length ? "/" + segs.join("/") : "/";
   const path = (raw.replace(/\/+$/, "") || "/").slice(0, 200);
   const lang = path === "/en" || path.startsWith("/en/") ? "en" : "pt";
   const m = path.match(/^\/(?:en\/)?p\/([a-z0-9-]+)$/);
