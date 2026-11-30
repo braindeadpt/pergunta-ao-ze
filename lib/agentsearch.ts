@@ -121,7 +121,15 @@ export function resultadosEmMarkdown(
 
 /** Markdown genérico para páginas sem representação curada (home, /p, etc.). */
 export function markdownGenerico(path: string, lang: Lang = "pt"): string {
-  const url = `${SITE_URL}${path === "/" ? "" : path}`;
+  // Os segmentos do catch-all chegam descodificados pelo routing —
+  // um %0A no URL vira quebra de linha no path e injetaria Markdown no
+  // eco. Codifica-se cada segmento para a representação: os slugs reais
+  // [a-z0-9-/] passam intactos, bytes de controlo ficam inertes (%0A).
+  const urlSeguro =
+    path === "/"
+      ? ""
+      : path.split("/").map(encodeURIComponent).join("/");
+  const url = `${SITE_URL}${urlSeguro}`;
   if (lang === "en") {
     return [
       "# Pergunta ao Zé",
