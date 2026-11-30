@@ -9,6 +9,7 @@ import ZeFace from "@/components/ZeFace";
 import SetaMao from "@/components/SetaMao";
 import { TEMAS } from "@/lib/data/temas";
 import { getEstatisticas, getFontes } from "@/lib/data/fontes";
+import { jsonLdOrganizacao } from "@/lib/jsonld";
 
 /* ✓ e ✗ manuscritos — traço irregular, tinta de caneta */
 const CheckMao = () => (
@@ -46,6 +47,12 @@ export default function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLdOrganizacao()),
+        }}
+      />
       {/* ── HERO — assimétrico: formulário à esquerda, o Zé ao balcão ── */}
       <section className="overflow-x-clip">
         <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 pb-16 pt-10 md:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">

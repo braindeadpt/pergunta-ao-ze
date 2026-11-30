@@ -142,3 +142,10 @@ test("agentsearch: todo o Markdown abre com front-matter agent:", () => {
     assert.match(md, /endpoint: https:\/\/perguntaaoze\.pt\/\.well-known\/search/);
   }
 });
+
+test("agentsearch: /sobre tem representação própria com mantenedor e contacto", () => {
+  const md = markdownGenerico("/sobre", "pt");
+  assert.match(md, /Pedro Póvoas/);
+  assert.match(md, /pergunta-ao-ze\/issues/);
+  assert.match(md, /Não é um site do Estado/);
+});

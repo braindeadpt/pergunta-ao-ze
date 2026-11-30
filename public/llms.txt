@@ -1,0 +1,23 @@
+# Pergunta ao Zé — os serviços públicos portugueses, sem fila nem senha
+
+> O Zé responde a perguntas sobre serviços públicos portugueses — cartão de cidadão, passaporte, segurança social, finanças, saúde, direitos do trabalho — com passos verificados e indicação das páginas oficiais por onde começar. Projeto independente, não é um site do Estado.
+
+## Para agentes
+
+- [Pesquisa curada para agentes](https://perguntaaoze.pt/.well-known/search): GET /.well-known/search?q={pergunta}&lang={pt|en} devolve resultados em Markdown — preferir a rastejar páginas
+- Qualquer página serve Markdown a quem pedir `Accept: text/markdown`
+- Respostas curadas em Markdown: https://perguntaaoze.pt/api/markdown/p/{id}
+
+## Páginas principais
+
+- [Perguntar ao Zé](https://perguntaaoze.pt/chat): chat de perguntas e respostas sobre serviços públicos
+- [Todas as perguntas](https://perguntaaoze.pt/p): arquivo das respostas curadas, cada uma com fontes oficiais e data de verificação
+- [All questions in English](https://perguntaaoze.pt/en/p): curated answers in English for emigrants and foreigners dealing with Portuguese bureaucracy
+- [Prazos](https://perguntaaoze.pt/prazos): calendário de prazos fiscais e legais (IRS, IMI, e-fatura, inspeção auto)
+- [Fontes](https://perguntaaoze.pt/fontes): as entidades oficiais usadas como fonte (ePortugal, AT, Segurança Social, IMT, IRN)
+
+## Sobre o projeto
+
+- [Sobre](https://perguntaaoze.pt/sobre): o que é, quem faz, contacto
+- [Código-fonte no GitHub](https://github.com/braindeadpt/pergunta-ao-ze): projeto aberto — reportar erros e sugerir temas
+- [Privacidade](https://perguntaaoze.pt/privacidade) · [Termos](https://perguntaaoze.pt/termos)

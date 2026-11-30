@@ -148,6 +148,23 @@ export function markdownGenerico(path: string, lang: Lang = "pt"): string {
       ? ""
       : path.split("/").map(encodeURIComponent).join("/");
   const url = `${SITE_URL}${urlSeguro}`;
+  // A /sobre tem conteúdo próprio que os agentes precisam de ler (quem faz,
+  // contacto) — sem isto caíam no fallback genérico sem essa informação.
+  if (path === "/sobre") {
+    return FRONT_MATTER_AGENT + [
+      "# Sobre o Pergunta ao Zé",
+      "",
+      "Projeto independente e de código aberto que responde, em português simples, a perguntas sobre serviços públicos portugueses — cartão de cidadão, passaporte, segurança social, finanças, saúde, direitos do trabalho. Cada resposta é curada à mão, indica os passos concretos e aponta para a página oficial, com a data em que foi verificada. Não é um site do Estado português nem fala em nome de nenhuma entidade pública.",
+      "",
+      "Para quem vive em Portugal e para a diáspora — a maioria das respostas tem versão em inglês.",
+      "",
+      "Feito por Pedro Póvoas, em Portugal. Código aberto no GitHub: https://github.com/braindeadpt/pergunta-ao-ze",
+      "",
+      "Contacto e correções: https://github.com/braindeadpt/pergunta-ao-ze/issues — há modelos para reportar erro e sugerir tema; cada correção entra com a fonte oficial que a confirma.",
+      "",
+      `Esta página em HTML: ${url}`,
+    ].join("\n");
+  }
   if (lang === "en") {
     return FRONT_MATTER_AGENT + [
       "# Pergunta ao Zé",
