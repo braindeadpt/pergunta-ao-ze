@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { aceitaMarkdown } from "@/lib/agentsearch";
 
 /**
  * Content negotiation para agentes: pedidos que anunciam
@@ -24,7 +25,7 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next();
   }
   const accept = req.headers.get("accept") ?? "";
-  if (!accept.includes("text/markdown")) return NextResponse.next();
+  if (!aceitaMarkdown(accept)) return NextResponse.next();
   const headers = new Headers(req.headers);
   headers.set("x-ze-md-path", pathname);
   return NextResponse.rewrite(new URL("/api/markdown", req.nextUrl), {

@@ -51,6 +51,33 @@ export function respostaEmMarkdown(id: string, lang: Lang = "pt"): string | null
   return null;
 }
 
+/**
+ * Versão segura do q para ecoar no Markdown: colapsa espaços/quebras de
+ * linha (senão injeta blocos arbitrários — phishing/prompt injection)
+ * e remove os caracteres com significado em Markdown (links/imagens inline).
+ * Só afeta o eco no cabeçalho — a pesquisa usa o q original.
+ */
+function qSeguro(q: string): string {
+  return q
+    .replace(/\s+/g, " ")
+    .replace(/[\\#*[\]<>|`!]/g, "")
+    .trim();
+}
+
+/**
+ * Accept: text/markdown é aceite a menos que venha com q=0 explícito
+ * (RFC 9110 — qualidade zero = representação não aceitável).
+ */
+export function aceitaMarkdown(accept: string): boolean {
+  const md = accept
+    .split(",")
+    .map((p) => p.trim())
+    .find((p) => p.toLowerCase().startsWith("text/markdown"));
+  if (!md) return false;
+  const m = md.match(/;\s*q=([0-9.]+)/i);
+  return !m || parseFloat(m[1]) > 0;
+}
+
 /** Resultados de pesquisa em Markdown para GET /.well-known/search?q=… */
 export function resultadosEmMarkdown(
   q: string,
@@ -61,10 +88,11 @@ export function resultadosEmMarkdown(
     0,
     Math.max(1, Math.min(LIMITE_MAX, limite)),
   );
+  const eco = qSeguro(q);
   const cab =
     lang === "en"
-      ? `# Search results — "${q}"`
-      : `# Resultados de pesquisa — «${q}»`;
+      ? `# Search results — "${eco}"`
+      : `# Resultados de pesquisa — «${eco}»`;
   const linhas = [cab, ""];
   if (candidatos.length === 0) {
     linhas.push(
