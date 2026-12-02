@@ -35,6 +35,9 @@ export const metadata: Metadata = {
   description:
     "O Zé responde a perguntas sobre serviços públicos portugueses e indica as páginas oficiais por onde começar. Projeto independente.",
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   openGraph: {
     type: "website",
     locale: "pt_PT",

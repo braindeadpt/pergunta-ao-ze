@@ -50,6 +50,43 @@ export default function Footer() {
                 ? "Independent project: not a government website. Points to official pages, but does not speak on behalf of any entity."
                 : "Projeto independente: não é um site do Estado. Aponta para as páginas oficiais, mas não fala em nome de nenhuma entidade."}
             </p>
+            <p className="mt-2 max-w-sm text-sm text-stone-600">
+              {emIngles ? (
+                <>
+                  Contact, corrections or collaborations: see the{" "}
+                  <Link href="/sobre" className="underline underline-offset-2 hover:text-ink">
+                    About page
+                  </Link>{" "}
+                  or open an issue on{" "}
+                  <a
+                    href="https://github.com/braindeadpt/pergunta-ao-ze/issues"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 hover:text-ink"
+                  >
+                    GitHub
+                  </a>
+                  .
+                </>
+              ) : (
+                <>
+                  Contacto, correções ou colaborações: vê a página{" "}
+                  <Link href="/sobre" className="underline underline-offset-2 hover:text-ink">
+                    Sobre
+                  </Link>{" "}
+                  ou abre um issue no{" "}
+                  <a
+                    href="https://github.com/braindeadpt/pergunta-ao-ze/issues"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 hover:text-ink"
+                  >
+                    GitHub
+                  </a>
+                  .
+                </>
+              )}
+            </p>
           </div>
 
           <nav className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm text-stone-600">

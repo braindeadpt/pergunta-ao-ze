@@ -44,6 +44,19 @@ export default function Home() {
   const stats = getEstatisticas();
   const fontes = getFontes();
   const destaque = porId("cartao-de-cidadao");
+  /* Respostas verificadas mais recentemente — frescura visível na homepage
+   * e cada uma com página própria (também alimenta o /feed.xml). */
+  const recentes = TEMAS.flatMap((t) =>
+    t.perguntas
+      .filter((p) => p.resposta.verificadoEm)
+      .map((p) => ({ pergunta: p, tema: t })),
+  )
+    .sort((a, b) =>
+      a.pergunta.resposta.verificadoEm! < b.pergunta.resposta.verificadoEm!
+        ? 1
+        : -1,
+    )
+    .slice(0, 6);
 
   return (
     <>
@@ -76,9 +89,13 @@ export default function Home() {
               className="animate-fade-in-up mt-5 max-w-lg text-lg leading-relaxed text-stone-600"
               style={{ animationDelay: "240ms" }}
             >
-              Encontra a página oficial certa — sem fila, sem senha, sem
-              formulário em triplicado. (O formulário em baixo é o único que
-              te pedimos. E nem precisas de o preencher a tinta azul.)
+              O Pergunta ao Zé é um serviço gratuito e independente que ajuda
+              quem vive em Portugal a perceber a burocracia do Estado:
+              respostas curtas, passos verificados à mão e as fontes oficiais
+              de cada serviço público. Encontra a página oficial certa — sem
+              fila, sem senha, sem formulário em triplicado. (O formulário em
+              baixo é o único que te pedimos. E nem precisas de o preencher a
+              tinta azul.)
             </p>
 
             <div className="animate-fade-in-up relative mt-9" style={{ animationDelay: "360ms" }}>
@@ -103,6 +120,46 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── RECENTES — últimas respostas verificadas, cada uma na sua página ── */}
+      {recentes.length > 0 && (
+        <section aria-labelledby="recentes-titulo" className="border-t-2 border-ink bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-14">
+            <p className="font-mono text-sm font-bold uppercase tracking-[0.25em] text-carimbo-tinta">
+              ▸ Saído do balcão
+            </p>
+            <h2
+              id="recentes-titulo"
+              className="mt-2 font-display text-3xl uppercase leading-none tracking-tight md:text-4xl"
+            >
+              Respostas verificadas recentemente
+            </h2>
+            <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {recentes.map(({ pergunta: p, tema }) => (
+                <li key={p.id}>
+                  <Link
+                    href={`/p/${p.id}`}
+                    className="block h-full rounded-lg border-2 border-ink bg-white px-4 py-4 shadow-[4px_4px_0_#1b1d22] transition-transform hover:-translate-y-0.5 hover:bg-form-amarelo/25"
+                  >
+                    <span className="block font-mono text-xs font-bold uppercase tracking-wider text-stone-500">
+                      {tema.titulo} · verificada em{" "}
+                      {p.resposta.verificadoEm!.split("-").reverse().join("/")}
+                    </span>
+                    <span className="mt-1.5 block font-bold leading-snug text-ink">
+                      {p.texto}
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-stone-600">
+                      {p.resposta.passos[0]?.length > 110
+                        ? `${p.resposta.passos[0].slice(0, 107)}…`
+                        : p.resposta.passos[0]}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* ── TEMAS — senhas de atendimento, agrupadas por balcão ── */}
       <section id="temas" className="overflow-x-clip border-t-2 border-ink bg-amarelo-papel">
