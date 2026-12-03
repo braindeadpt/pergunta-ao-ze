@@ -805,12 +805,13 @@ export class LlmEngine implements AnswerEngine {
       if (pareceTopicoComContexto(pergunta, contextoAnterior)) {
         const geral = await this.responderGeral(pergunta, lang, undefined, contextoAnterior);
         if (geral.resposta) return geral.resposta;
-        // Houve chamada real ao provider — marca via=llm para a rota não
-        // devolver a reserva do teto diário.
+        // via=llm só quando o provider completou uma resposta (incl. recusa).
+        // Se todas as tentativas falharam com erro (outage), nenhuma chamada
+        // se concretizou — via=keyword para a rota libertar a reserva diária.
         return {
           tipo: "sugestoes",
           sugestoes: populares(lang),
-          via: "llm",
+          via: geral.providerRespondeu ? "llm" : "keyword",
           notaRecusa: geral.notaRecusa,
           idioma: lang,
         };
@@ -931,8 +932,13 @@ export class LlmEngine implements AnswerEngine {
     lang: Lang,
     modelos?: string[],
     contextoAnterior?: ContextoAnterior
-  ): Promise<{ resposta: ResultadoResposta | null; notaRecusa?: string }> {
+  ): Promise<{
+    resposta: ResultadoResposta | null;
+    notaRecusa?: string;
+    providerRespondeu?: boolean;
+  }> {
     let ultimaNota: string | undefined;
+    let providerRespondeu = false;
     for (const model of modelos ?? this.cfg.models) {
       try {
         const bruto = await this.chamarModelo(
@@ -943,14 +949,17 @@ export class LlmEngine implements AnswerEngine {
           SYSTEM_PROMPT_GERAL,
           contextoAnterior
         );
+        // O provider completou uma resposta (mesmo que inválida ou recusa) —
+        // a chamada existiu e conta para o teto diário.
+        providerRespondeu = true;
         const analise = this.parseRespostaGeral(bruto, pergunta, lang);
-        if (analise.resposta) return analise;
+        if (analise.resposta) return { ...analise, providerRespondeu };
         if (analise.notaRecusa) ultimaNota = analise.notaRecusa;
       } catch (err) {
         console.error(`[LlmEngine] tier geral — modelo ${model} falhou:`, err);
       }
     }
-    return { resposta: null, notaRecusa: ultimaNota };
+    return { resposta: null, notaRecusa: ultimaNota, providerRespondeu };
   }
 
   private parseRespostaGeral(

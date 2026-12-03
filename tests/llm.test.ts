@@ -617,3 +617,22 @@ test("llm (CR re-review): nota de recusa EN com deadline preciso é descartada",
   assert.equal(r.tipo, "sugestoes");
   assert.equal(r.notaRecusa, undefined);
 });
+
+test("llm (CR re-review): outage no tier geral devolve via=keyword para libertar a reserva", async () => {
+  globalThis.fetch = async () => {
+    chamadas++;
+    throw new Error("provider down");
+  };
+  const r = await engine().responder("o que e a inflacao");
+  assert.ok(chamadas >= 1);
+  assert.equal(r.tipo, "sugestoes");
+  assert.equal(r.via, "keyword");
+  assert.equal(r.notaRecusa, undefined);
+});
+
+test("llm (CR re-review): recusa completa do provider mantém via=llm", async () => {
+  globalThis.fetch = fetchCom({ passos: [], nota: "fora de tópico", fontes: [] });
+  const r = await engine().responder("o que e a inflacao");
+  assert.equal(r.tipo, "sugestoes");
+  assert.equal(r.via, "llm");
+});
