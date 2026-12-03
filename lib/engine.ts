@@ -857,6 +857,7 @@ export class LlmEngine implements AnswerEngine {
     ).slice(0, fraco ? 3 : 6);
     const { contexto, fontes } = montarContexto(candidatosContexto);
 
+    let providerRespondeuCurado = false;
     for (const model of this.cfg.models) {
       try {
         const bruto = await this.chamarModelo(
@@ -867,6 +868,9 @@ export class LlmEngine implements AnswerEngine {
           fraco ? SYSTEM_PROMPT_FRACO : SYSTEM_PROMPT,
           usouContinuidade ? contextoAnterior : undefined
         );
+        // O provider completou uma resposta — a chamada conta para o teto
+        // diário mesmo que o parser a rejeite (JSON malformado/invariantes).
+        providerRespondeuCurado = true;
         const analise = this.parseResposta(
           bruto,
           contexto,
@@ -920,7 +924,9 @@ export class LlmEngine implements AnswerEngine {
       lang,
       contextoAnterior
     );
-    return { ...fallback, via: "keyword" };
+    // Se algum modelo completou resposta mas o parser rejeitou tudo, a quota
+    // foi consumida na mesma — via=llm para a rota não devolver a reserva.
+    return { ...fallback, via: providerRespondeuCurado ? "llm" : "keyword" };
   }
 
   // Tier geral: sem contexto curado — o modelo responde de forma genérica e

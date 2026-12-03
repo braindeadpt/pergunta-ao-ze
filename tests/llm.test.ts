@@ -91,7 +91,9 @@ test("llm: número inventado no output → descarta e cai no keyword", async () 
   const r = await engine().responder(PERGUNTA);
   assert.equal(chamadas, 1);
   assert.equal(r.tipo, "resposta");
-  assert.equal(r.via, "keyword");
+  // provider completou (chamada paga) mas o parser rejeitou — via=llm
+  // mede uso real de LLM para quota/stats; o conteúdo visível é o fallback.
+  assert.equal(r.via, "llm");
   assert.equal(r.pergunta?.id, "cc-renovar");
 });
 
@@ -103,14 +105,18 @@ test("llm: URL inventado no output → descarta e cai no keyword", async () => {
   });
   const r = await engine().responder(PERGUNTA);
   assert.equal(chamadas, 1);
-  assert.equal(r.via, "keyword");
+  // provider completou (chamada paga) mas o parser rejeitou — via=llm
+  // mede uso real de LLM para quota/stats; o conteúdo visível é o fallback.
+  assert.equal(r.via, "llm");
 });
 
 test("llm: JSON inválido → fallback keyword", async () => {
   globalThis.fetch = fetchCom("isto não é JSON de todo");
   const r = await engine().responder(PERGUNTA);
   assert.equal(chamadas, 1);
-  assert.equal(r.via, "keyword");
+  // provider completou (chamada paga) mas o parser rejeitou — via=llm
+  // mede uso real de LLM para quota/stats; o conteúdo visível é o fallback.
+  assert.equal(r.via, "llm");
 });
 
 test("llm: timeout → fallback keyword sem rebentar", async () => {
@@ -635,4 +641,30 @@ test("llm (CR re-review): recusa completa do provider mantém via=llm", async ()
   const r = await engine().responder("o que e a inflacao");
   assert.equal(r.tipo, "sugestoes");
   assert.equal(r.via, "llm");
+});
+
+test("llm (CR final): JSON malformado mas provider respondeu mantém via=llm (quota conta)", async () => {
+  globalThis.fetch = async () => {
+    chamadas++;
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: "isto não é json de todo {{{" } }],
+      }),
+    } as Response;
+  };
+  const r = await engine().responder(PERGUNTA);
+  assert.ok(chamadas >= 1);
+  // chamada completou — a quota foi consumida; a reserva não pode ser devolvida
+  assert.equal(r.via, "llm");
+});
+
+test("llm (CR final): throws em todos os modelos curados devolve via=keyword", async () => {
+  globalThis.fetch = async () => {
+    chamadas++;
+    throw new Error("provider down");
+  };
+  const r = await engine().responder(PERGUNTA);
+  assert.ok(chamadas >= 1);
+  assert.equal(r.via, "keyword");
 });
