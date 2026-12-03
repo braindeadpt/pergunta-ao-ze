@@ -530,7 +530,8 @@ function dfKeywordTokens(): Map<string, number> {
   for (const tema of TEMAS) {
     for (const p of tema.perguntas) {
       const vistos = new Set<string>();
-      for (const t of normalizar(p.palavras.join(" "))) {
+      const palavrasEn = TEMAS_EN[p.id]?.palavras ?? [];
+      for (const t of normalizar([...p.palavras, ...palavrasEn].join(" "))) {
         if (vistos.has(t)) continue;
         vistos.add(t);
         dfTokens.set(t, (dfTokens.get(t) ?? 0) + 1);
@@ -764,7 +765,7 @@ function pareceTopicoComContexto(
 // % ou €, datas, telefones e números de artigo de lei.
 // Prazos/durações precisos inventados — proibidos em notas de recusa (o tier
 // geral não tem contexto para os verificar e o curado só valida passos cheios).
-const PRAZO_PRECISO = /\b\d+\s*(dias?|semanas?|meses|anos|horas)\b/i;
+const PRAZO_PRECISO = /\b\d+\s*(dias?|semanas?|meses|anos|horas|days?|weeks?|months?|years?|hours?)\b/i;
 
 const PROIBIDO_GERAL = new RegExp(
   [

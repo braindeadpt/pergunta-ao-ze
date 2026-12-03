@@ -571,3 +571,49 @@ test("llm (CR major): nota de recusa com encaminhamento seguro continua a passar
   assert.equal(r.tipo, "sugestoes");
   assert.match(r.notaRecusa ?? "", /Segurança Social/);
 });
+
+test("llm (CR re-review): pergunta EN com assunto novo explícito faz bypass à continuidade", async () => {
+  let userPrompt = "";
+  globalThis.fetch = async (_url: string | URL | Request, init?: RequestInit) => {
+    chamadas++;
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    userPrompt = body.messages?.[1]?.content ?? "";
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                passos: [
+                  "Apply at a passport office or online with the steps in the context.",
+                ],
+                nota: null,
+                fontes: ["F1"],
+              }),
+            },
+          },
+        ],
+      }),
+    } as Response;
+  };
+  // "passport" é token de assunto em EN — a pergunta é autossuficiente e o
+  // contexto anterior (Citizen Card) não deve entrar no prompt.
+  const r = await engine().responder("How do I renew my passport?", "en", {
+    tema: "Citizen Card",
+    pergunta: "My Citizen Card was stolen, what do I do?",
+  });
+  assert.equal(r.tipo, "resposta");
+  assert.doesNotMatch(userPrompt, /Conversa anterior|Previous conversation/i);
+});
+
+test("llm (CR re-review): nota de recusa EN com deadline preciso é descartada", async () => {
+  globalThis.fetch = fetchCom({
+    passos: [],
+    nota: "The deadline is 17 days at the counter.",
+    fontes: [],
+  });
+  const r = await engine().responder("what is inflation", "en");
+  assert.equal(r.tipo, "sugestoes");
+  assert.equal(r.notaRecusa, undefined);
+});
