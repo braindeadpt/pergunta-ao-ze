@@ -5,27 +5,32 @@
   --font-display: "Archivo Black", "Arial Black", sans-serif;
   --font-mono: "Space Mono", "Courier New", monospace;
 
-  --color-paper: #faf6ec;
-  --color-ink: #1b1d22;
-  --color-band-verde: #046a38;
-  --color-band-verde-escuro: #035129;
-  --color-band-vermelho: #d5232f;
-  --color-carimbo: #d5232f;
+  --color-paper: #f6efe0;
+  --color-ink: #1e1916;
+  --color-band-verde: #1b5e3a;
+  --color-band-verde-escuro: #13462a;
+  --color-band-vermelho: #c94624;
+  --color-carimbo: #c94624;
   --color-azulejo: #1d4f9c;
-  --color-azulejo-suave: #eef3fb;
-  --color-form-amarelo: #f5c518;
-  --color-amarelo-papel: #f5e27a;
-  --color-esferografica: #1b3fa0;
+  --color-azulejo-suave: #edf2fa;
+  --color-form-amarelo: #f2be22;
+  --color-amarelo-papel: #edd98b;
+  --color-esferografica: #22262e;
   --color-led: #ffb020;
   /* Vermelho-carimbo escuro para TEXTO sobre amarelo-papel (AA 4.5+) */
-  --color-carimbo-tinta: #a31522;
+  --color-carimbo-tinta: #9e2a14;
 
   /* Superfícies semânticas — DESIGN.md §3 */
-  --color-ok: #0f6b4f;
-  --color-ok-suave: #ecfdf5;
-  --color-aviso-suave: #fffbeb;
+  --color-ok: #1b5e3a;
+  --color-ok-suave: #ebf6ef;
+  --color-aviso-suave: #fdf6e3;
   --color-aviso-tinta: #78350f;
-  --color-erro-suave: #fef2f2;
+  --color-erro-suave: #fdf0ec;
+
+  /* Curvas de movimento — DESIGN.md §9 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html {
@@ -61,8 +66,18 @@ summary:focus-visible {
   .animate-fade-in-up,
   .animate-pulse,
   .caret-blink,
-  .typing-dot {
+  .typing-dot,
+  .ze-breathe,
+  .ze-jump,
+  .ze-wobble,
+  .ze-pose-pop,
+  .stamp-batendo {
     animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   *,
   *::before,
@@ -88,10 +103,24 @@ details[open] .faq-plus {
 /* Classes partilhadas — DESIGN.md §5/§6 (direção v2: objetos físicos) */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-band-verde font-semibold text-white shadow-[3px_3px_0_#1b1d22] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-band-verde-escuro hover:shadow-[5px_5px_0_#1b1d22] active:translate-x-0 active:translate-y-0 active:shadow-[2px_2px_0_#1b1d22] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-band-verde font-semibold text-white shadow-[3px_3px_0_#1e1916] active:translate-x-[1px] active:translate-y-[1px] active:scale-[0.98] active:shadow-[1px_1px_0_#1e1916] disabled:cursor-not-allowed disabled:opacity-40;
+    transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms ease;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-white font-semibold shadow-[3px_3px_0_#1b1d22] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#1b1d22];
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-white font-semibold shadow-[3px_3px_0_#1e1916] active:translate-x-[1px] active:translate-y-[1px] active:scale-[0.98] active:shadow-[1px_1px_0_#1e1916];
+    transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      background-color: var(--color-band-verde-escuro);
+      box-shadow: 5px 5px 0 var(--color-ink);
+    }
+    .btn-outline:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      background-color: var(--color-paper);
+      box-shadow: 5px 5px 0 var(--color-ink);
+    }
   }
   .chip-sm {
     @apply rounded-md border border-ink/40 px-3 py-1 text-xs text-stone-600 transition-colors hover:border-ink hover:bg-form-amarelo/30;
@@ -197,11 +226,11 @@ details[open] .faq-plus {
 /* Carimbo a bater — slam curto antes de navegar */
 @keyframes stamp-hit {
   0% {
-    transform: rotate(-7deg) scale(1.3);
-    opacity: 0.6;
+    transform: rotate(-7deg) scale(1.24);
+    opacity: 0.7;
   }
-  55% {
-    transform: rotate(-7deg) scale(0.88);
+  60% {
+    transform: rotate(-7deg) scale(0.92);
     opacity: 1;
   }
   100% {
@@ -209,26 +238,86 @@ details[open] .faq-plus {
   }
 }
 .stamp-batendo {
-  animation: stamp-hit 0.22s ease-in;
+  animation: stamp-hit 200ms var(--ease-out);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stamp-batendo {
-    animation: none !important;
+/* Senha — a via rasga-se e o talão levanta no hover (só pointer fino) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .senha {
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
-  .senha .senha-stub {
-    transition: none;
+  .senha:hover {
+    box-shadow: 8px 8px 0 var(--color-ink);
   }
-}
-
-/* Senha — a via rasga-se um pouco no hover */
-@media (prefers-reduced-motion: no-preference) {
   .senha-stub {
-    transition: transform 0.18s ease;
+    transition: transform 180ms var(--ease-out);
     transform-origin: left center;
   }
   .senha:hover .senha-stub {
-    transform: rotate(1.6deg) translateY(-2px);
+    transform: rotate(1.8deg) translateY(-2px);
+  }
+}
+
+/* Zé vivo — respiração subtil, salto alegre e troca de pose */
+@keyframes ze-breathe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.8deg); }
+}
+.ze-breathe {
+  animation: ze-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes ze-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(-10px) scale(0.97, 1.03); }
+  55% { transform: translateY(-10px) scale(0.97, 1.03); }
+  85% { transform: translateY(1px) scale(1.03, 0.97); }
+}
+.ze-jump {
+  animation: ze-jump 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes ze-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.2deg); }
+  75% { transform: rotate(2.2deg); }
+}
+.ze-wobble {
+  animation: ze-wobble 2.2s ease-in-out infinite;
+}
+
+@keyframes ze-pose-pop {
+  0% { opacity: 0.4; transform: scale(0.94, 1.05) translateY(6px); }
+  65% { opacity: 1; transform: scale(1.03, 0.97) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1, 1) translateY(0); }
+}
+.ze-pose-pop {
+  animation: ze-pose-pop 280ms var(--ease-out) both;
+}
+
+/* Scroll reveal leve — entrada intencional com transform/opacity apenas.
+   O estado oculto só existe com JavaScript ativo (.js no <html>): sem JS o
+   conteúdo fica visível por omissão (progressive enhancement). */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+}
+.reveal {
+  transition: opacity 380ms var(--ease-out), transform 380ms var(--ease-out);
+}
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cartão clicável com levantamento físico (só hover fino) */
+.card-lift {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translate(-2px, -3px);
+    box-shadow: 7px 7px 0 var(--color-ink);
   }
 }
 
@@ -269,11 +358,11 @@ details[open] .faq-plus {
 .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-fade-in-up {
-  animation: fade-in-up 0.45s ease both;
+  animation: fade-in-up 360ms var(--ease-out) both;
 }
 
 @keyframes caret-blink {

@@ -7,25 +7,26 @@ import PainelLED from "@/components/PainelLED";
 import ZePersonagem from "@/components/ZePersonagem";
 import ZeFace from "@/components/ZeFace";
 import SetaMao from "@/components/SetaMao";
+import Reveal from "@/components/Reveal";
 import { TEMAS } from "@/lib/data/temas";
 import { getEstatisticas, getFontes } from "@/lib/data/fontes";
 import { jsonLdOrganizacao } from "@/lib/jsonld";
 
 /* ✓ e ✗ manuscritos — traço irregular, tinta de caneta */
 const CheckMao = () => (
-  <svg viewBox="0 0 18 18" className="size-6 shrink-0" fill="none" stroke="#046a38" strokeWidth="3" strokeLinecap="round" aria-hidden>
+  <svg viewBox="0 0 18 18" className="size-6 shrink-0" fill="none" stroke="#1b5e3a" strokeWidth="3" strokeLinecap="round" aria-hidden>
     <path d="M2.5 10 C4.5 12 6 13.5 7.5 15 C10 10.5 13 6 16.5 2.5" />
   </svg>
 );
 const XMao = () => (
-  <svg viewBox="0 0 18 18" className="size-6 shrink-0" fill="none" stroke="#d5232f" strokeWidth="3" strokeLinecap="round" aria-hidden>
+  <svg viewBox="0 0 18 18" className="size-6 shrink-0" fill="none" stroke="#c94624" strokeWidth="3" strokeLinecap="round" aria-hidden>
     <path d="M3.5 3 C7 6.5 11 11 15 14.5" />
     <path d="M14.5 3 C11 7 7 11 3 14" />
   </svg>
 );
 /* Clipe de papel — prende senhas ao tabuleiro */
 const Clipe = ({ className = "" }: { className?: string }) => (
-  <svg viewBox="0 0 24 56" className={className} fill="none" stroke="#1b1d22" strokeWidth="4" strokeLinecap="round" aria-hidden>
+  <svg viewBox="0 0 24 56" className={className} fill="none" stroke="#1e1916" strokeWidth="4" strokeLinecap="round" aria-hidden>
     <path d="M12 10 V44" />
     <path d="M6 20 V50 Q6 54 10 54 H14 Q18 54 18 50 V24" />
   </svg>
@@ -86,19 +87,15 @@ export default function Home() {
             </h1>
 
             <p
-              className="animate-fade-in-up mt-5 max-w-lg text-lg leading-relaxed text-stone-600"
-              style={{ animationDelay: "240ms" }}
+              className="animate-fade-in-up mt-4 max-w-lg text-lg leading-relaxed text-stone-700"
+              style={{ animationDelay: "180ms" }}
             >
-              O Pergunta ao Zé é um serviço gratuito e independente que ajuda
-              quem vive em Portugal a perceber a burocracia do Estado:
-              respostas curtas, passos verificados à mão e as fontes oficiais
-              de cada serviço público. Encontra a página oficial certa — sem
-              fila, sem senha, sem formulário em triplicado. (O formulário em
-              baixo é o único que te pedimos. E nem precisas de o preencher a
-              tinta azul.)
+              Passos verificados à mão e os links oficiais certos para tratares
+              da burocracia em Portugal — sem fila, sem senha, sem formulário em
+              triplicado.
             </p>
 
-            <div className="animate-fade-in-up relative mt-9" style={{ animationDelay: "360ms" }}>
+            <div className="animate-fade-in-up relative mt-7" style={{ animationDelay: "260ms" }}>
               <HeroBox />
               {/* Seta à mão aponta para o carimbo */}
               <div aria-hidden className="pointer-events-none absolute -right-2 bottom-20 hidden w-24 -rotate-6 text-ink md:block lg:-right-14">
@@ -110,13 +107,13 @@ export default function Home() {
             </div>
           </div>
 
-          {/* O Zé atrás do balcão — olhos seguem o cursor */}
-          <div className="relative mx-auto mt-2 w-full max-w-md lg:mt-8 lg:rotate-[0.5deg]">
-            <span aria-hidden="true" className="carimbo absolute -top-2 right-2 z-10 bg-white md:-right-4">
+          {/* O Zé de bigode — interativo, muda de expressão ao toque */}
+          <div className="animate-fade-in-up relative mx-auto mt-2 w-full max-w-md lg:mt-6" style={{ animationDelay: "220ms" }}>
+            <span aria-hidden="true" className="carimbo absolute right-2 top-28 z-20 bg-white md:right-4">
               Balcão aberto
             </span>
-            <Clipe className="absolute -left-6 top-24 z-10 hidden w-5 -rotate-12 lg:block" />
-            <ZePersonagem estado="normal" olhosVivos />
+            <Clipe className="absolute -left-2 top-32 z-10 hidden w-5 -rotate-12 lg:block" />
+            <ZePersonagem estado="normal" interativo />
           </div>
         </div>
       </section>
@@ -135,25 +132,27 @@ export default function Home() {
               Respostas verificadas recentemente
             </h2>
             <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {recentes.map(({ pergunta: p, tema }) => (
+              {recentes.map(({ pergunta: p, tema }, idx) => (
                 <li key={p.id}>
-                  <Link
-                    href={`/p/${p.id}`}
-                    className="block h-full rounded-lg border-2 border-ink bg-white px-4 py-4 shadow-[4px_4px_0_#1b1d22] transition-transform hover:-translate-y-0.5 hover:bg-form-amarelo/25"
-                  >
-                    <span className="block font-mono text-xs font-bold uppercase tracking-wider text-stone-500">
-                      {tema.titulo} · verificada em{" "}
-                      {p.resposta.verificadoEm!.split("-").reverse().join("/")}
-                    </span>
-                    <span className="mt-1.5 block font-bold leading-snug text-ink">
-                      {p.texto}
-                    </span>
-                    <span className="mt-1.5 block text-sm leading-relaxed text-stone-600">
-                      {p.resposta.passos[0]?.length > 110
-                        ? `${p.resposta.passos[0].slice(0, 107)}…`
-                        : p.resposta.passos[0]}
-                    </span>
-                  </Link>
+                  <Reveal delay={idx * 50} className="h-full">
+                    <Link
+                      href={`/p/${p.id}`}
+                      className="card-lift block h-full rounded-lg border-2 border-ink bg-white px-4 py-4 shadow-[4px_4px_0_#1e1916] hover:bg-form-amarelo/20"
+                    >
+                      <span className="block font-mono text-xs font-bold uppercase tracking-wider text-stone-500">
+                        {tema.titulo} · verificada em{" "}
+                        {p.resposta.verificadoEm!.split("-").reverse().join("/")}
+                      </span>
+                      <span className="mt-1.5 block font-bold leading-snug text-ink">
+                        {p.texto}
+                      </span>
+                      <span className="mt-1.5 block text-sm leading-relaxed text-stone-600">
+                        {p.resposta.passos[0]?.length > 110
+                          ? `${p.resposta.passos[0].slice(0, 107)}…`
+                          : p.resposta.passos[0]}
+                      </span>
+                    </Link>
+                  </Reveal>
                 </li>
               ))}
             </ul>
@@ -201,7 +200,7 @@ export default function Home() {
                 <br />
                 Zero filas.
               </h2>
-              <p className="mt-5 max-w-lg text-blue-100/90">
+              <p className="mt-5 max-w-lg text-stone-300">
                 Não precisas de saber qual é a repartição: o Zé leu os guias
                 oficiais e leva-te à página certa.
               </p>
@@ -227,7 +226,7 @@ export default function Home() {
                 href={g.fontes[0] ? new URL(g.fontes[0].url).origin : `https://${g.entidade.dominio}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-white/30 px-3.5 py-1.5 font-mono text-sm tracking-wide text-blue-100 transition-colors hover:border-white hover:bg-white/10 hover:text-white"
+                className="rounded-md border border-white/25 px-3.5 py-1.5 font-mono text-sm tracking-wide text-stone-200 transition-colors hover:border-led hover:bg-white/10 hover:text-white"
               >
                 {g.entidade.dominio}
               </a>
@@ -238,6 +237,7 @@ export default function Home() {
 
       {/* ── EXEMPLO DE RESPOSTA — zona sóbria (a piada fica à volta) ── */}
       <section className="mx-auto max-w-6xl px-4 py-20">
+        <Reveal>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="relative">
             <p className="font-mono text-sm font-bold uppercase tracking-[0.25em] text-band-vermelho">
@@ -250,7 +250,7 @@ export default function Home() {
               O Zé só cita páginas oficiais. Um clique e estás no site do
               Estado, onde as decisões se tomam.
             </p>
-            {/* O Zé a carimbar — sai do contentor, vigia o exemplo */}
+            {/* O Zé no telemóvel — mostra a página oficial */}
             <div className="mt-6 hidden w-44 -rotate-2 lg:block">
               <ZePersonagem estado="carimbar" />
             </div>
@@ -302,11 +302,12 @@ export default function Home() {
             </div>
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* ── FAZ / NÃO FAZ — formulário Z-02, uma folha só ── */}
       <section className="border-t-2 border-ink bg-amarelo-papel">
-        <div className="mx-auto max-w-4xl px-4 py-20">
+        <Reveal className="mx-auto max-w-4xl px-4 py-20">
           <div className="relative rotate-[0.5deg] border-2 border-ink bg-white shadow-[8px_8px_0_#1b1d22]">
             <span aria-hidden className="fita -left-5 -top-3 -rotate-45" />
             <span aria-hidden className="fita -right-5 -top-3 rotate-45" />
@@ -362,7 +363,7 @@ export default function Home() {
               A informação pode ficar desatualizada — confirma sempre na fonte.
             </p>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ── FAQ — Livro de Reclamações ── */}

@@ -62,7 +62,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { pergunta?: unknown; lang?: string } | null = null;
+  let body: {
+    pergunta?: unknown;
+    lang?: string;
+    contextoAnterior?: { pergunta?: unknown; tema?: unknown };
+  } | null = null;
   try {
     body = JSON.parse(raw);
   } catch {
@@ -75,6 +79,20 @@ export async function POST(request: Request) {
   const lang: "pt" | "en" = body?.lang === "en" ? "en" : "pt";
   const isEn = lang === "en" || (body?.lang === undefined && isEnPre);
   const pergunta = body?.pergunta;
+  const ctxRaw = body?.contextoAnterior;
+  const contextoAnterior =
+    ctxRaw && typeof ctxRaw === "object"
+      ? {
+          pergunta:
+            typeof ctxRaw.pergunta === "string"
+              ? ctxRaw.pergunta.trim().slice(0, 250) || undefined
+              : undefined,
+          tema:
+            typeof ctxRaw.tema === "string"
+              ? ctxRaw.tema.trim().slice(0, 120) || undefined
+              : undefined,
+        }
+      : undefined;
 
   if (typeof pergunta !== "string" || pergunta.trim().length === 0) {
     return NextResponse.json(
@@ -105,7 +123,7 @@ export async function POST(request: Request) {
   const engine = quotaLlm ? getEngine() : keywordFallback;
   let resultado;
   try {
-    resultado = await engine.responder(pergunta.trim(), lang);
+    resultado = await engine.responder(pergunta.trim(), lang, contextoAnterior);
   } catch (err) {
     if (quotaLlm) await contadorLlm.libertar(agoraQuota);
     throw err;

@@ -63,7 +63,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-PT">
+    <html lang="pt-PT" suppressHydrationWarning>
+      <head>
+        {/* Marca .js antes do primeiro paint — o scroll-reveal só esconde
+            conteúdo quando há JavaScript para o revelar (CSP por hash). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${display.variable} ${mono.variable} flex min-h-screen flex-col`}
       >
