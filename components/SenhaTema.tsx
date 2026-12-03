@@ -15,7 +15,7 @@ const DESNIVAL = ["lg:mt-0", "lg:mt-8", "lg:mt-3", "lg:mt-10", "lg:mt-1", "lg:mt
 export default function SenhaTema({
   tema,
   i,
-  fundo = "#f5e27a",
+  fundo = "var(--color-amarelo-papel)",
   numero,
   balcao,
   destaque = false,

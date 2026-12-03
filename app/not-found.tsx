@@ -58,7 +58,7 @@ export default function NotFound() {
               key={id}
               tema={tema}
               i={j}
-              fundo="#faf6ec"
+              fundo="var(--color-paper)"
               numero={`E-${String(j + 1).padStart(3, "0")}`}
             />
           );

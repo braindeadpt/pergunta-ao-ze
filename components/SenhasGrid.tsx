@@ -193,7 +193,7 @@ export default function SenhasGrid({
             key={tema.id}
             tema={tema}
             i={bi * 4 + j + 1}
-            fundo="#f5e27a"
+            fundo="var(--color-amarelo-papel)"
             numero={`${b.letra}-${String(j + 1).padStart(3, "0")}`}
             balcao={`Balcão ${bi + 1}`}
           />
@@ -276,7 +276,7 @@ export default function SenhasGrid({
                       key={item.tema.id}
                       tema={item.tema}
                       i={item.i}
-                      fundo="#f5e27a"
+                      fundo="var(--color-amarelo-papel)"
                       numero={item.numero}
                       balcao={item.balcao}
                     />
@@ -316,14 +316,14 @@ export default function SenhasGrid({
                 <path d="M12 10 V44" />
                 <path d="M6 20 V50 Q6 54 10 54 H14 Q18 54 18 50 V24" />
               </svg>
-              <SenhaTema tema={destaque} i={0} fundo="#f5e27a" numero="A-001" balcao="Balcão 1" destaque />
+              <SenhaTema tema={destaque} i={0} fundo="var(--color-amarelo-papel)" numero="A-001" balcao="Balcão 1" destaque />
             </div>
 
             {/* Senha caída — decorativa, saiu do dispensador */}
             <div
               aria-hidden
               className="senha senha-tombada hidden w-52 lg:block"
-              style={{ "--fundo": "#f5e27a", position: "absolute", right: "-3rem", bottom: "-5.5rem", transform: "rotate(163deg)" } as React.CSSProperties}
+              style={{ "--fundo": "var(--color-amarelo-papel)", position: "absolute", right: "-3rem", bottom: "-5.5rem", transform: "rotate(163deg)" } as React.CSSProperties}
             >
               <div className="px-4 pb-3 pt-4">
                 <p className="font-mono text-2xl font-bold">X-000</p>

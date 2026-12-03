@@ -165,7 +165,7 @@ export default function HeroBox() {
         <div
           key={idx}
           className="senha animate-fade-in-up"
-          style={{ "--fundo": "#faf6ec" } as CSSProperties}
+          style={{ "--fundo": "var(--color-paper)" } as CSSProperties}
         >
           <div className="px-5 pt-6 pb-4">
             <div aria-hidden className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-stone-600">

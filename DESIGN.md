@@ -227,6 +227,7 @@ Regras de composição:
 | 2026-10 | Resposta do chat sempre sóbria | Quem lê passos oficiais precisa de clareza |
 | 2026-10 | **Objetos = estrutura, não decoração** | A v1 aplicou só uma "pele" sobre a mesma grelha — rejeitado. Senhas, formulários, livro e LED passam a ser o layout (home: hero assimétrico, senhas picotadas, stats em LED, FAQ = livro de reclamações) |
 | 2026-10 | **Chat: a moldura é a piada, a resposta é séria** | Regras do /chat: mensagem do utilizador = senha Z-00x; resposta = ficha sóbria com FONTES OFICIAIS ≥14px; carimbo DEFERIDO só no canto, nunca sobre texto; sem resultado sempre com saída útil (link/sugestão); erro de rede sem piada, com retry; em mobile a ficha ocupa a largura toda (o Zé não reserva coluna) |
+| 2026-12 | **v3 — Zé de bigode unificado + paleta quente + movimento intencional** | Substituído o balão SVG pelo Zé de bigode (coerência total site↔reels) em ZePersonagem, ZeFace, ZeMark e favicon; paleta aquecida (papel `#f6efe0`, tinta `#1e1916`, verde `#1b5e3a`, carimbo terracota `#c94624`, amarelo kraft `#edd98b`, ardósia `#22262e`); animações expressivas do Zé + scroll reveal leve + micro-interações com `prefers-reduced-motion` |
 
 ## 12. Referências
 

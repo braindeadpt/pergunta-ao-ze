@@ -156,6 +156,7 @@ type Mensagem =
       sugestoes: Sugestao[];
       via?: "keyword" | "llm";
       disclaimer?: string;
+      notaRecusa?: string;
       foraAmbito?: boolean;
       graca?: string;
       retryAte?: number;
@@ -178,6 +179,7 @@ export default function Chat() {
   const [langSel, setLangSel] = useState<"auto" | Lang>("auto");
   const ultimaLang = useRef<Lang>("pt");
   const ultimaPergunta = useRef("");
+  const ultimoContexto = useRef<{ pergunta?: string; tema?: string } | null>(null);
   const senhaN = useRef(0);
   const ocupadoRef = useRef(false);
   const carimboTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -294,7 +296,11 @@ export default function Chat() {
       const res = await fetch("/api/responder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pergunta: q, lang }),
+        body: JSON.stringify({
+          pergunta: q,
+          lang,
+          ...(ultimoContexto.current ? { contextoAnterior: ultimoContexto.current } : {}),
+        }),
       });
       if (res.status === 429) {
         const data = await res.json().catch(() => ({}));
@@ -308,9 +314,32 @@ export default function Chat() {
       }
       if (!res.ok) throw new Error(`resposta ${res.status}`);
       const data = await res.json();
+      if (data.tipo === "resposta") {
+        ultimoContexto.current = {
+          pergunta: q,
+          tema: data.tema?.titulo,
+        };
+      }
       setMensagens((m) => [
         ...m,
-        { papel: "ze", tipo: data.tipo ?? "sugestoes", pergunta: data.pergunta, tema: data.tema, sugestoes: data.sugestoes ?? [], via: data.via, disclaimer: data.disclaimer, foraAmbito: data.foraAmbito, graca: (data.tipo ?? "sugestoes") === "sugestoes" ? T.gracasSemResposta[Math.floor(Math.random() * T.gracasSemResposta.length)] : undefined, langUsada: lang, idioma: data.idioma, soEmPt: data.soEmPt },
+        {
+          papel: "ze",
+          tipo: data.tipo ?? "sugestoes",
+          pergunta: data.pergunta,
+          tema: data.tema,
+          sugestoes: data.sugestoes ?? [],
+          via: data.via,
+          disclaimer: data.disclaimer,
+          notaRecusa: data.notaRecusa,
+          foraAmbito: data.foraAmbito,
+          graca:
+            (data.tipo ?? "sugestoes") === "sugestoes"
+              ? T.gracasSemResposta[Math.floor(Math.random() * T.gracasSemResposta.length)]
+              : undefined,
+          langUsada: lang,
+          idioma: data.idioma,
+          soEmPt: data.soEmPt,
+        },
       ]);
       // Anuncia a chegada da resposta a leitores de ecrã
       anuncio.current && (anuncio.current.textContent = T.anuncioOk);
@@ -405,6 +434,7 @@ export default function Chat() {
     senhaN.current = 0;
     prevMensagensLenRef.current = 0;
     ultimaPergunta.current = "";
+    ultimoContexto.current = null;
     enviado.current = false;
     if (anuncio.current) anuncio.current.textContent = "";
     setMensagens([]);
@@ -465,7 +495,7 @@ export default function Chat() {
                     key={id}
                     tema={tema}
                     i={j}
-                    fundo="#faf6ec"
+                    fundo="var(--color-paper)"
                     numero={`Z-${String(j + 1).padStart(3, "0")}`}
                   />
                 );
@@ -479,7 +509,7 @@ export default function Chat() {
             senhaVisivel += 1;
             return (
               <div key={i} className="animate-fade-in-up flex justify-end">
-                <div className="max-w-[85%] border-2 border-ink bg-band-verde text-white shadow-[3px_3px_0_#1b1d22]">
+                <div className="max-w-[85%] border-2 border-ink bg-band-verde text-white shadow-[3px_3px_0_#1e1916]">
                   {/* Cabeçalho de talão — decorativo */}
                   <div aria-hidden className="flex items-center justify-between gap-6 border-b-2 border-dashed border-white/40 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-white/80">
                     <span>Senha Z-{String(senhaVisivel).padStart(3, "0")}</span>
@@ -499,17 +529,27 @@ export default function Chat() {
             >
               <ZePersonagem
                 estado={
-                  m.tipo === "resposta" ? "carimbar" : m.tipo === "sugestoes" ? "panico" : "normal"
+                  m.tipo === "resposta"
+                    ? m.foraAmbito
+                      ? "pensar"
+                      : "carimbar"
+                    : m.tipo === "sugestoes"
+                      ? "panico"
+                      : "normal"
                 }
                 className="mt-1 hidden w-28 shrink-0 self-start lg:block"
               />
-              <div className="relative min-w-0 flex-1 rounded-lg rounded-tl-sm border-2 border-ink bg-white px-5 py-4 shadow-[3px_3px_0_#1b1d22] lg:max-w-[85%]">
+              <div className="relative min-w-0 flex-1 rounded-lg rounded-tl-sm border-2 border-ink bg-white px-5 py-4 shadow-[3px_3px_0_#1e1916] lg:max-w-[85%]">
                 {m.tipo === "resposta" && (
                   <span
                     aria-hidden
                     className="carimbo stamp-batendo absolute -right-2 -top-4 rotate-[7deg] bg-white text-xs"
                   >
-                    Deferido
+                    {m.foraAmbito
+                      ? m.langUsada === "en"
+                        ? "Guidance"
+                        : "Orientação"
+                      : "Deferido"}
                   </span>
                 )}
                 {m.tipo === "erro" ? (
@@ -693,7 +733,7 @@ export default function Chat() {
                       if (!prazo) return null;
                       const langP = m.langUsada ?? "pt";
                       return (
-                        <div className="mt-4 rounded-lg border-2 border-carimbo bg-white px-4 py-3.5 shadow-[3px_3px_0_#d5232f]">
+                        <div className="mt-4 rounded-lg border-2 border-carimbo bg-white px-4 py-3.5 shadow-[3px_3px_0_#c94624]">
                           <p className="font-mono text-xs font-bold uppercase tracking-widest text-carimbo-tinta">
                             {T.prazoRotulo} ·{" "}
                             {prazo.inicio && prazo.inicio !== prazo.fim
@@ -813,6 +853,11 @@ export default function Chat() {
                   </>
                 ) : (
                   <>
+                    {m.notaRecusa && (
+                      <p className="mb-3 rounded-md border-2 border-dashed border-amber-400/60 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                        {m.notaRecusa}
+                      </p>
+                    )}
                     <p className="text-base">
                       {m.graca ?? T.semRes1}{" "}
                       <a
@@ -821,7 +866,7 @@ export default function Chat() {
                         rel="noopener noreferrer"
                         className="font-medium text-azulejo underline underline-offset-2"
                       >
-                        ePortugal ↗
+                        gov.pt ↗
                       </a>
                       {T.semRes2}
                     </p>
@@ -873,7 +918,7 @@ export default function Chat() {
             style={{ scrollMarginBottom: padBaixo }}
             className="animate-fade-in-up scroll-mt-32 sm:scroll-mt-24 flex gap-3"
           >
-            <div className="flex items-center gap-4 rounded-lg rounded-tl-sm border-2 border-ink bg-white px-5 py-4 shadow-[3px_3px_0_#1b1d22]">
+            <div className="flex items-center gap-4 rounded-lg rounded-tl-sm border-2 border-ink bg-white px-5 py-4 shadow-[3px_3px_0_#1e1916]">
               <ZePersonagem estado="pensar" className="w-24 shrink-0" />
               <p
                 key={fraseIdx}
@@ -889,7 +934,7 @@ export default function Chat() {
 
       {/* FORMULÁRIO Z-01 — a mesma família visual da home */}
       <div ref={barra} className="sticky bottom-0 border-t-2 border-ink bg-paper py-4">
-        <div className="rounded-lg border-2 border-ink bg-white shadow-[4px_4px_0_#1b1d22] focus-within:shadow-[5px_5px_0_#1b1d22] has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-band-verde">
+        <div className="rounded-lg border-2 border-ink bg-white shadow-[4px_4px_0_#1e1916] focus-within:shadow-[5px_5px_0_#1e1916] has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-band-verde">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b-2 border-dashed border-ink/20 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-stone-600">
             <span aria-hidden>Formulário Z-01</span>
             <div className="flex flex-wrap items-center gap-1.5 normal-case tracking-normal">
