@@ -8,8 +8,8 @@ mkdirSync("public/icons", { recursive: true });
 
 const BOLHA = { density: 2400 }; // viewBox 28x28 -> ~933px antes do resize
 
-const papel = { r: 250, g: 246, b: 236 }; // --color-paper
-const amarelo = { r: 245, g: 197, b: 24 }; // --color-form-amarelo
+const papel = { r: 246, g: 239, b: 224 }; // --color-paper v3 (#f6efe0)
+const amarelo = { r: 237, g: 217, b: 139 }; // amarelo kraft v3 (#edd98b)
 
 async function bolha(px) {
   return sharp(svg, BOLHA).resize(px, px).png().toBuffer();

@@ -57,7 +57,7 @@ export function ColunaZe({ selo }: { selo: string }) {
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={zeUri()} width={400} height={353} alt="" />
+      <img src={zeUri()} width={380} height={452} alt="" />
       <Carimbo texto={selo} />
     </div>
   );
