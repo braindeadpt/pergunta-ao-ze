@@ -519,6 +519,35 @@ function sugestoesDe(
     .map((c) => paraSugestao(c, lang));
 }
 
+// Frequência documental dos tokens de keywords — quantas perguntas curadas
+// usam cada token. Tokens raros (df <= 3) são "de assunto" (passaporte, iuc);
+// tokens comuns (online, preço, documentos) são genéricos e não provam mudança
+// de assunto num follow-up curto.
+let dfTokens: Map<string, number> | null = null;
+function dfKeywordTokens(): Map<string, number> {
+  if (dfTokens) return dfTokens;
+  dfTokens = new Map();
+  for (const tema of TEMAS) {
+    for (const p of tema.perguntas) {
+      const vistos = new Set<string>();
+      for (const t of normalizar(p.palavras.join(" "))) {
+        if (vistos.has(t)) continue;
+        vistos.add(t);
+        dfTokens.set(t, (dfTokens.get(t) ?? 0) + 1);
+      }
+    }
+  }
+  return dfTokens;
+}
+
+function temTokenDeAssunto(pergunta: string): boolean {
+  const df = dfKeywordTokens();
+  return normalizar(pergunta).some((t) => {
+    const freq = df.get(t);
+    return freq !== undefined && freq <= 3;
+  });
+}
+
 function rankearComContinuidade(
   pergunta: string,
   lang: Lang,
@@ -532,8 +561,11 @@ function rankearComContinuidade(
     return { candidatos: diretos, usouContinuidade: false };
   }
   const melhorDireto = diretos[0]?.score ?? 0;
-  // Só recorre à continuidade quando a pergunta isolada não tem match forte
-  if (melhorDireto >= LIMIAR_LLM) {
+  // Bypass à continuidade só quando a pergunta é autossuficiente: match direto
+  // forte E pelo menos um token de assunto (raro no vocabulário curado).
+  // Matches vindos só de keywords genéricas ("online", "preço") não provam
+  // mudança de assunto — o contexto anterior continua em jogo.
+  if (melhorDireto >= LIMIAR_LLM && temTokenDeAssunto(pergunta)) {
     return { candidatos: diretos, usouContinuidade: false };
   }
   const combinado = [
@@ -715,9 +747,25 @@ function pareceTopicoGeral(pergunta: string): boolean {
   );
 }
 
+// Follow-ups curtos ("e porquê?", "e online?") não têm tokens de domínio —
+// o tópico vem da conversa anterior.
+function pareceTopicoComContexto(
+  pergunta: string,
+  contextoAnterior?: ContextoAnterior
+): boolean {
+  if (pareceTopicoGeral(pergunta)) return true;
+  if (!contextoAnterior) return false;
+  const anterior = [contextoAnterior.tema ?? "", contextoAnterior.pergunta ?? ""].join(" ").trim();
+  return anterior.length > 0 && pareceTopicoGeral(anterior);
+}
+
 // No tier geral não há contexto para verificar detalhes exatos — o prompt
 // proíbe-os e este filtro rejeita a resposta se aparecerem: URLs/domínios,
 // % ou €, datas, telefones e números de artigo de lei.
+// Prazos/durações precisos inventados — proibidos em notas de recusa (o tier
+// geral não tem contexto para os verificar e o curado só valida passos cheios).
+const PRAZO_PRECISO = /\b\d+\s*(dias?|semanas?|meses|anos|horas)\b/i;
+
 const PROIBIDO_GERAL = new RegExp(
   [
     "https?://|www\\.",
@@ -753,7 +801,7 @@ export class LlmEngine implements AnswerEngine {
     // cívico/financeiro português, tenta o tier geral (resposta orientadora
     // marcada como não verificada) antes de cair nas sugestões.
     if (candidatos.length === 0 || candidatos[0].score < LIMIAR_LLM_MINIMO) {
-      if (pareceTopicoGeral(pergunta)) {
+      if (pareceTopicoComContexto(pergunta, contextoAnterior)) {
         const geral = await this.responderGeral(pergunta, lang, undefined, contextoAnterior);
         if (geral.resposta) return geral.resposta;
         // Houve chamada real ao provider — marca via=llm para a rota não
@@ -833,7 +881,7 @@ export class LlmEngine implements AnswerEngine {
           // vem de tokens auxiliares, ex.: "o que é o orçamento de estado"
           // a bater num "*-o-que-e" qualquer). Se for do domínio, tenta o
           // tier geral antes de devolver sugestões.
-          if (pareceTopicoGeral(pergunta)) {
+          if (pareceTopicoComContexto(pergunta, contextoAnterior)) {
             // Só o modelo primário — uma recusa não deve queimar o fallback.
             const geral = await this.responderGeral(
               pergunta,
@@ -933,7 +981,9 @@ export class LlmEngine implements AnswerEngine {
     // nota de encaminhamento se não contiver URLs/valores proibidos.
     if (passos.length === 0) {
       const notaSegura =
-        nota && !PROIBIDO_GERAL.test(nota) ? nota.slice(0, 280) : undefined;
+        nota && !PROIBIDO_GERAL.test(nota) && !PRAZO_PRECISO.test(nota)
+          ? nota.slice(0, 280)
+          : undefined;
       return { resposta: null, notaRecusa: notaSegura };
     }
 
@@ -1052,7 +1102,10 @@ export class LlmEngine implements AnswerEngine {
           ? parsed.nota.trim()
           : undefined;
       const notaSegura =
-        notaBruta && !PROIBIDO_GERAL.test(notaBruta)
+        notaBruta &&
+        !PROIBIDO_GERAL.test(notaBruta) &&
+        !PRAZO_PRECISO.test(notaBruta) &&
+        invariantesForaDoContexto(notaBruta, contexto).length === 0
           ? notaBruta.slice(0, 280)
           : undefined;
       return { estado: "recusa", nota: notaSegura };

@@ -88,16 +88,22 @@ export default function ZePersonagem({
       <div className={`relative flex flex-col items-center ${className}`}>
         {/* Balão de fala interativo — muda ao clicar no Zé */}
         <div
-          key={`fala-${trocaKey}`}
-          className="ze-pose-pop relative z-10 mb-3 max-w-[260px] rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-center shadow-[4px_4px_0_#1e1916]"
+          aria-live="polite"
+          aria-atomic="true"
+          className="relative z-10 mb-3 max-w-[260px]"
         >
-          <p className="font-mono text-xs font-bold leading-snug text-ink sm:text-[13px]">
-            “{falaAtual}”
-          </p>
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-2 left-1/2 size-3.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-ink bg-white"
-          />
+          <div
+            key={`fala-${trocaKey}`}
+            className="ze-pose-pop relative rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-center shadow-[4px_4px_0_#1e1916]"
+          >
+            <p className="font-mono text-xs font-bold leading-snug text-ink sm:text-[13px]">
+              “{falaAtual}”
+            </p>
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-2 left-1/2 size-3.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-ink bg-white"
+            />
+          </div>
         </div>
 
         {/* Palco do Zé — clicável para trocar de pose */}

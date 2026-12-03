@@ -70,7 +70,8 @@ summary:focus-visible {
   .ze-breathe,
   .ze-jump,
   .ze-wobble,
-  .ze-pose-pop {
+  .ze-pose-pop,
+  .stamp-batendo {
     animation: none !important;
   }
   .reveal {
@@ -294,10 +295,14 @@ details[open] .faq-plus {
   animation: ze-pose-pop 280ms var(--ease-out) both;
 }
 
-/* Scroll reveal leve — entrada intencional com transform/opacity apenas */
-.reveal {
+/* Scroll reveal leve — entrada intencional com transform/opacity apenas.
+   O estado oculto só existe com JavaScript ativo (.js no <html>): sem JS o
+   conteúdo fica visível por omissão (progressive enhancement). */
+.js .reveal {
   opacity: 0;
   transform: translateY(14px) scale(0.985);
+}
+.reveal {
   transition: opacity 380ms var(--ease-out), transform 380ms var(--ease-out);
 }
 .reveal[data-visible="true"] {
