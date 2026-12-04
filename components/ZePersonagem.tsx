@@ -34,36 +34,36 @@ const POSES: Record<
   },
   normal: {
     src: "/ze/ze-aponta.webp",
-    w: 200,
-    h: 409,
+    w: 236,
+    h: 512,
     anim: "ze-breathe",
     alt: "O Zé a apontar com um sorriso",
   },
   carimbar: {
     src: "/ze/ze-telemovel.webp",
-    w: 277,
-    h: 413,
+    w: 274,
+    h: 512,
     anim: "ze-breathe",
     alt: "O Zé a mostrar a página oficial no telemóvel",
   },
   pensar: {
     src: "/ze/ze-ombros.webp",
-    w: 344,
-    h: 409,
+    w: 395,
+    h: 512,
     anim: "ze-wobble",
     alt: "O Zé a pensar com os braços abertos",
   },
   panico: {
     src: "/ze/ze-ombros.webp",
-    w: 344,
-    h: 409,
+    w: 395,
+    h: 512,
     anim: "ze-wobble",
     alt: "O Zé surpreendido no meio dos papéis",
   },
   aliviado: {
     src: "/ze/ze-salta.webp",
-    w: 326,
-    h: 394,
+    w: 317,
+    h: 512,
     anim: "ze-jump",
     alt: "O Zé a saltar de alívio",
   },
@@ -71,9 +71,10 @@ const POSES: Record<
 
 const CICLO_HERO: { estado: EstadoZe; fala: string }[] = [
   { estado: "acenar", fala: "Pergunta. Eu já esperei nas filas por ti." },
-  { estado: "acenar", fala: "Tratas metade disto no sofá." },
-  { estado: "acenar", fala: "Zero senhas. Zero carimbos." },
-  { estado: "acenar", fala: "Qual é a repartição? Deixa comigo." },
+  { estado: "carimbar", fala: "Tratas metade disto no sofá." },
+  { estado: "aliviado", fala: "Zero senhas. Zero carimbos." },
+  { estado: "pensar", fala: "Qual é a repartição? Deixa comigo." },
+  { estado: "normal", fala: "Dá cá a dúvida — eu trato do resto." },
 ];
 
 export default function ZePersonagem({
