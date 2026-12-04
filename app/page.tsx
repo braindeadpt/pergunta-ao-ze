@@ -108,8 +108,8 @@ export default function Home() {
           </div>
 
           {/* O Zé de bigode — interativo, muda de expressão ao toque */}
-          <div className="animate-fade-in-up relative mx-auto mt-2 w-full max-w-md lg:mt-6" style={{ animationDelay: "220ms" }}>
-            <span aria-hidden="true" className="carimbo absolute right-2 top-28 z-20 bg-white md:right-4">
+          <div className="animate-fade-in-up relative mx-auto mt-2 w-full max-w-md lg:mt-4 lg:max-w-lg" style={{ animationDelay: "220ms" }}>
+            <span aria-hidden="true" className="carimbo absolute right-2 top-28 z-20 bg-white md:right-4 lg:right-2 lg:top-32">
               Balcão aberto
             </span>
             <Clipe className="absolute -left-2 top-32 z-10 hidden w-5 -rotate-12 lg:block" />
@@ -251,7 +251,7 @@ export default function Home() {
               Estado, onde as decisões se tomam.
             </p>
             {/* O Zé no telemóvel — mostra a página oficial */}
-            <div className="mt-6 hidden w-44 -rotate-2 lg:block">
+            <div className="mt-6 hidden w-52 -rotate-2 lg:block xl:w-60">
               <ZePersonagem estado="carimbar" />
             </div>
           </div>
@@ -381,7 +381,7 @@ export default function Home() {
               livro.
             </p>
             {/* O Zé em pânico — as reclamações chegaram */}
-            <div className="absolute -right-24 -top-16 hidden w-36 rotate-3 lg:block xl:-right-32">
+            <div className="absolute -right-24 -top-16 hidden w-44 rotate-3 lg:block xl:-right-36 xl:w-52">
               <ZePersonagem estado="panico" />
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function Home() {
       <section id="cta" className="overflow-x-clip border-t-2 border-ink bg-band-vermelho">
         <div className="relative mx-auto max-w-3xl px-4 py-16 text-center">
           {/* O Zé aliviado — despachou o dia */}
-          <div className="relative mx-auto w-64 -rotate-1 md:w-72">
+          <div className="relative mx-auto w-60 -rotate-1 sm:w-64 md:w-72 lg:w-80">
             <span aria-hidden="true" className="carimbo-claro absolute -right-8 top-6 z-10 rotate-6 bg-band-vermelho">
               Grátis
             </span>

@@ -157,13 +157,13 @@ export default function ZePersonagem({
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="relative z-10 mb-3 max-w-[260px]"
+          className="relative z-10 mb-3 max-w-[260px] lg:mb-4 lg:max-w-[320px]"
         >
           <div
             key={`fala-${trocaKey}`}
-            className="ze-pose-pop relative rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-center shadow-[4px_4px_0_#1e1916]"
+            className="ze-pose-pop relative rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-center shadow-[4px_4px_0_#1e1916] lg:px-5 lg:py-3"
           >
-            <p className="font-mono text-xs font-bold leading-snug text-ink sm:text-[13px]">
+            <p className="font-mono text-xs font-bold leading-snug text-ink sm:text-[13px] lg:text-sm">
               “{falaAtual}”
             </p>
             <span
@@ -183,7 +183,7 @@ export default function ZePersonagem({
           {/* Halo quente de repartição atrás do Zé */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-11 size-56 rounded-full border-2 border-ink bg-amarelo-papel shadow-[6px_6px_0_#1e1916] transition-transform duration-200 sm:size-64 md:group-hover:scale-[1.03]"
+            className="pointer-events-none absolute bottom-11 size-60 rounded-full border-2 border-ink bg-amarelo-papel shadow-[6px_6px_0_#1e1916] transition-transform duration-200 sm:size-72 lg:bottom-12 lg:size-[340px] xl:size-[370px] md:group-hover:scale-[1.03]"
           />
 
           {/* Personagem */}
@@ -192,7 +192,9 @@ export default function ZePersonagem({
             className={`${usarVideo ? "" : "ze-pose-pop "}relative z-10`}
           >
             {renderMedia(
-              "h-64 w-auto select-none object-contain drop-shadow-[0_6px_0_rgba(30,25,22,0.16)] sm:h-72",
+              usarVideo
+                ? "h-72 w-auto select-none object-contain drop-shadow-[0_6px_0_rgba(30,25,22,0.16)] sm:h-80 lg:h-[420px] xl:h-[460px]"
+                : "h-64 w-auto select-none object-contain drop-shadow-[0_6px_0_rgba(30,25,22,0.16)] sm:h-72 lg:h-[370px] xl:h-[400px]",
               false
             )}
           </div>
@@ -200,10 +202,10 @@ export default function ZePersonagem({
           {/* Sombra no chão */}
           <div
             aria-hidden="true"
-            className="relative z-10 -mt-2 h-3.5 w-36 rounded-full bg-ink/18"
+            className="relative z-10 -mt-2 h-3.5 w-40 rounded-full bg-ink/18 lg:h-4 lg:w-56"
           />
 
-          <span className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-stone-600 transition-colors group-hover:text-ink">
+          <span className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-stone-600 transition-colors group-hover:text-ink lg:text-xs">
             toca no Zé ↻
           </span>
         </button>
@@ -227,7 +229,7 @@ export default function ZePersonagem({
         </svg>
       )}
       {renderMedia(
-        "max-h-56 w-auto max-w-full select-none object-contain drop-shadow-[0_4px_0_rgba(30,25,22,0.15)]",
+        "h-auto w-full max-h-80 select-none object-contain drop-shadow-[0_4px_0_rgba(30,25,22,0.15)] lg:max-h-96",
         true
       )}
     </div>

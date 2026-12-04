@@ -470,7 +470,7 @@ export default function Chat() {
         {mensagens.length === 0 && (
           <div className="pt-4 sm:pt-8">
             <div className="text-center">
-              <ZePersonagem estado="acenar" className="mx-auto w-60" />
+              <ZePersonagem estado="acenar" className="mx-auto w-56 sm:w-64 md:w-72" />
               <p className="mt-4 font-display text-3xl uppercase tracking-tight sm:text-4xl">
                 Olá, sou o Zé.
               </p>
