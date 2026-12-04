@@ -1,19 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * O Zé completo — personagem ilustrada de bigode unificada (site + reels).
- * DESIGN.md §2.2: estados normal | pensar | carimbar | panico | aliviado.
+ * DESIGN.md §2.2: estados acenar | normal | pensar | carimbar | panico | aliviado.
  * Quando `interativo` está ativo (hero), clicar no Zé troca a pose com
  * squash & stretch e mostra uma dica curta de balcão.
  */
-export type EstadoZe = "normal" | "pensar" | "carimbar" | "panico" | "aliviado";
+export type EstadoZe = "acenar" | "normal" | "pensar" | "carimbar" | "panico" | "aliviado";
 
 const POSES: Record<
   EstadoZe,
-  { src: string; w: number; h: number; anim: string; alt: string }
+  {
+    src: string;
+    w: number;
+    h: number;
+    anim: string;
+    alt: string;
+    video?: { webm: string; mov: string };
+  }
 > = {
+  acenar: {
+    src: "/ze/ze-acenar.webp",
+    w: 512,
+    h: 512,
+    anim: "",
+    alt: "O Zé a acenar com uma senha de papel na mão",
+    video: {
+      webm: "/ze/ze-acenar.webm",
+      mov: "/ze/ze-acenar.mov",
+    },
+  },
   normal: {
     src: "/ze/ze-aponta.webp",
     w: 200,
@@ -52,10 +70,10 @@ const POSES: Record<
 };
 
 const CICLO_HERO: { estado: EstadoZe; fala: string }[] = [
-  { estado: "normal", fala: "Pergunta. Eu já esperei nas filas por ti." },
-  { estado: "carimbar", fala: "Tratas metade disto no sofá." },
-  { estado: "aliviado", fala: "Zero senhas. Zero carimbos." },
-  { estado: "pensar", fala: "Qual é a repartição? Deixa comigo." },
+  { estado: "acenar", fala: "Pergunta. Eu já esperei nas filas por ti." },
+  { estado: "acenar", fala: "Tratas metade disto no sofá." },
+  { estado: "acenar", fala: "Zero senhas. Zero carimbos." },
+  { estado: "acenar", fala: "Qual é a repartição? Deixa comigo." },
 ];
 
 export default function ZePersonagem({
@@ -71,16 +89,64 @@ export default function ZePersonagem({
 }) {
   const [cicloIdx, setCicloIdx] = useState(0);
   const [trocaKey, setTrocaKey] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [videoErro, setVideoErro] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const ativo = interativo || olhosVivos;
   const estadoAtual = ativo ? CICLO_HERO[cicloIdx].estado : estado;
   const falaAtual = ativo ? CICLO_HERO[cicloIdx].fala : null;
   const pose = POSES[estadoAtual];
+  const usarVideo = Boolean(pose.video) && !reducedMotion && !videoErro;
 
   const trocarPose = () => {
     if (!ativo) return;
     setCicloIdx((i) => (i + 1) % CICLO_HERO.length);
     setTrocaKey((k) => k + 1);
+  };
+
+  const renderMedia = (imgClassName: string, decorative: boolean) => {
+    if (usarVideo && pose.video) {
+      return (
+        <video
+          key={pose.video.webm}
+          autoPlay
+          loop
+          muted
+          playsInline
+          disablePictureInPicture
+          preload="auto"
+          poster={pose.src}
+          width={pose.w}
+          height={pose.h}
+          aria-label={decorative ? undefined : pose.alt}
+          aria-hidden={decorative || undefined}
+          onError={() => setVideoErro(true)}
+          className={imgClassName}
+        >
+          <source src={pose.video.mov} type='video/mp4; codecs="hvc1"' />
+          <source src={pose.video.webm} type="video/webm" />
+        </video>
+      );
+    }
+
+    return (
+      <img
+        src={pose.src}
+        alt={decorative ? "" : pose.alt}
+        width={pose.w}
+        height={pose.h}
+        decoding="async"
+        className={`${pose.anim} ${imgClassName}`}
+      />
+    );
   };
 
   if (ativo) {
@@ -120,15 +186,14 @@ export default function ZePersonagem({
           />
 
           {/* Personagem */}
-          <div key={`pose-${trocaKey}`} className="ze-pose-pop relative z-10">
-            <img
-              src={pose.src}
-              alt={pose.alt}
-              width={pose.w}
-              height={pose.h}
-              decoding="async"
-              className={`${pose.anim} h-64 w-auto select-none object-contain drop-shadow-[0_6px_0_rgba(30,25,22,0.16)] sm:h-72`}
-            />
+          <div
+            key={usarVideo ? "pose-video" : `pose-${trocaKey}`}
+            className={`${usarVideo ? "" : "ze-pose-pop "}relative z-10`}
+          >
+            {renderMedia(
+              "h-64 w-auto select-none object-contain drop-shadow-[0_6px_0_rgba(30,25,22,0.16)] sm:h-72",
+              false
+            )}
           </div>
 
           {/* Sombra no chão */}
@@ -160,14 +225,10 @@ export default function ZePersonagem({
           <rect x="150" y="64" width="22" height="15" rx="2" transform="rotate(28 161 71)" />
         </svg>
       )}
-      <img
-        src={pose.src}
-        alt=""
-        width={pose.w}
-        height={pose.h}
-        decoding="async"
-        className={`${pose.anim} max-h-56 w-auto max-w-full select-none object-contain drop-shadow-[0_4px_0_rgba(30,25,22,0.15)]`}
-      />
+      {renderMedia(
+        "max-h-56 w-auto max-w-full select-none object-contain drop-shadow-[0_4px_0_rgba(30,25,22,0.15)]",
+        true
+      )}
     </div>
   );
 }

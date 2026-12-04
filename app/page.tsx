@@ -113,7 +113,7 @@ export default function Home() {
               Balcão aberto
             </span>
             <Clipe className="absolute -left-2 top-32 z-10 hidden w-5 -rotate-12 lg:block" />
-            <ZePersonagem estado="normal" interativo />
+            <ZePersonagem estado="acenar" interativo />
           </div>
         </div>
       </section>
