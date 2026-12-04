@@ -19,12 +19,6 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["utilities", "productivity"],
     icons: [
       {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
-      {
         src: "/icons/icon-192.png",
         sizes: "192x192",
         type: "image/png",

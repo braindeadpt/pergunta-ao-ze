@@ -10,7 +10,7 @@ export function jsonLdOrganizacao() {
     "@type": "Organization",
     name: "Pergunta ao Zé",
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}/icons/icon-512.png`,
     description:
       "Respostas curadas sobre serviços públicos portugueses — cartão de cidadão, passaporte, segurança social, finanças, direitos do trabalho — com indicação das páginas oficiais. Projeto independente, não é um site do Estado.",
     // sameAs identifica o MESMO ente — o repo do projeto. O LinkedIn é do

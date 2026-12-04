@@ -87,8 +87,8 @@ export default function Header() {
           onClick={() => setMenuAberto(false)}
           className="flex shrink-0 items-center gap-2 sm:gap-2.5"
         >
-          <ZeMark className="size-7" decorativo />
-          <span className="font-display text-base tracking-tight sm:text-lg">
+          <ZeMark className="size-10 sm:size-11" decorativo />
+          <span className="font-display text-lg tracking-tight sm:text-xl">
             Pergunta ao <span className="text-band-verde">Zé</span>
           </span>
         </Link>

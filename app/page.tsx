@@ -265,7 +265,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="mt-4 flex gap-3">
-                <ZeFace className="mt-1 size-8 shrink-0" />
+                <ZeFace className="mt-1 size-10 shrink-0" />
                 <div className="relative rounded-xl rounded-tl-sm border-2 border-ink bg-white px-5 py-4 shadow-[3px_3px_0_#1b1d22]">
                   <span aria-hidden="true" className="carimbo absolute -right-3 -top-4 rotate-[8deg] bg-white">
                     Deferido
